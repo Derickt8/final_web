@@ -1,0 +1,30 @@
+<div role="group" [attr.aria-label]="ariaLabel()" class="inline-flex items-center rounded-xl bg-gray-100 p-1 dark:bg-zinc-800/60">
+    <button
+            type="button"
+            title="Vista de lista"
+            aria-label="Mostrar como lista"
+            [attr.aria-pressed]="value() === 'list'"
+            (click)="selectViewMode('list')"
+            [class.bg-white]="value() === 'list'"
+            [class.shadow-sm]="value() === 'list'"
+            [class.text-gray-900]="value() === 'list'"
+            [class.dark:bg-zinc-700]="value() === 'list'"
+            [class.dark:text-white]="value() === 'list'"
+            class="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg text-gray-400 transition-all duration-200 hover:text-gray-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-1 dark:hover:text-zinc-300">
+        <mat-icon svgIcon="list" class="icon-size-4"></mat-icon>
+    </button>
+    <button
+            type="button"
+            title="Vista de cuadrícula"
+            aria-label="Mostrar como cuadrícula"
+            [attr.aria-pressed]="value() === 'grid'"
+            (click)="selectViewMode('grid')"
+            [class.bg-white]="value() === 'grid'"
+            [class.shadow-sm]="value() === 'grid'"
+            [class.text-gray-900]="value() === 'grid'"
+            [class.dark:bg-zinc-700]="value() === 'grid'"
+            [class.dark:text-white]="value() === 'grid'"
+            class="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg text-gray-400 transition-all duration-200 hover:text-gray-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-1 dark:hover:text-zinc-300">
+        <mat-icon svgIcon="layout-grid" class="icon-size-4"></mat-icon>
+    </button>
+</div>

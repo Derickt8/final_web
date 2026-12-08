@@ -1,0 +1,17 @@
+{
+  "user_not_found": "Usuario no encontrado.",
+  "password_invalid": "Contraseña incorrecta.",
+  "company_inactive": "La empresa asociada se encuentra inactiva.",
+  "product_not_found": "No se encontró el producto con ID {id}.",
+  "product_code_already_exists": "Ya existe un producto con el código {code}.",
+  "lot_not_found": "No se encontró el lote con ID {id}.",
+  "lot_code_already_exists": "Ya existe un lote registrado con el código {lotCode}.",
+  "lot_invalid_expiration_date": "La fecha de caducidad debe ser posterior a la fecha de ingreso.",
+  "insufficient_fefo_stock": "Stock vigente insuficiente para el producto. Disponible: {available}, Solicitado: {required}.",
+  "offer_not_found": "No se encontró la oferta de liquidación con ID {id}.",
+  "offer_not_available": "La oferta de liquidación no está activa o el lote ya venció.",
+  "offer_insufficient_stock": "Stock insuficiente en esta oferta. Disponible en oferta: {available}, Solicitado: {required}.",
+  "invalid_pickup_window": "La hora de fin de retiro debe ser posterior a la hora de inicio.",
+  "forbidden_company_access": "No tiene permisos sobre los recursos de otra empresa.",
+  "role_forbidden": "Su rol no tiene permisos para ejecutar esta acción."
+}

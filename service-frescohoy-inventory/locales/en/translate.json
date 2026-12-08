@@ -1,0 +1,17 @@
+{
+  "user_not_found": "User not found.",
+  "password_invalid": "Invalid password.",
+  "company_inactive": "The associated company is inactive.",
+  "product_not_found": "Product with ID {id} was not found.",
+  "product_code_already_exists": "A product with code {code} already exists.",
+  "lot_not_found": "Inventory lot with ID {id} was not found.",
+  "lot_code_already_exists": "An inventory lot with code {lotCode} already exists.",
+  "lot_invalid_expiration_date": "Expiration date must be later than entry date.",
+  "insufficient_fefo_stock": "Insufficient unexpired stock for product. Available: {available}, Requested: {required}.",
+  "offer_not_found": "Liquidation offer with ID {id} was not found.",
+  "offer_not_available": "The liquidation offer is not active or the lot has expired.",
+  "offer_insufficient_stock": "Insufficient offer stock. Available in offer: {available}, Requested: {required}.",
+  "invalid_pickup_window": "Pickup end time must be later than pickup start time.",
+  "forbidden_company_access": "Access to another company's resources is forbidden.",
+  "role_forbidden": "Your role is not authorized to perform this action."
+}

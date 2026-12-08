@@ -1,0 +1,104 @@
+<div class="flex w-full flex-col gap-6 p-6 sm:p-10">
+    <header class="flex flex-col gap-4 border-b border-gray-200 pb-6 lg:flex-row lg:items-center lg:justify-between dark:border-zinc-800">
+        <div>
+            <div class="text-xs font-extrabold tracking-widest text-emerald-600 uppercase dark:text-emerald-400">
+                Catálogo del Comercio
+            </div>
+            <h1 class="mt-1 text-2xl font-extrabold tracking-tight text-gray-900 sm:text-3xl dark:text-gray-100">
+                Productos
+            </h1>
+            <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">
+                Administra productos, categorías, control de caducidad (perecederos o no perecederos) y unidades base.
+            </p>
+        </div>
+
+        <app-button-create-custom
+                [data]="createProductButtonConfig"
+                (click)="openCreateEditProductModal()" />
+    </header>
+
+    <section class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        @for (card of statCardsProducts(); track card.title) {
+            <app-card-custom
+                    [title]="card.title"
+                    [value]="card.value"
+                    [subtext]="card.subtext"
+                    [svgIcon]="card.svgIcon"
+                    [iconClass]="card.iconClass"
+                    [iconBgClass]="card.iconBgClass"
+                    [variant]="'right-icon'" />
+        }
+    </section>
+
+    <section class="flex flex-col gap-4 rounded-3xl border border-gray-200 bg-white p-5 shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
+        <div class="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+            <div class="grid flex-1 grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-4">
+                <app-search-custom
+                        [searchValue]="searchProductsControl"
+                        label="Buscar por código, nombre o categoría"
+                        placeholder="Ej. YOG-GRIEGO, Queso, Lácteos..." />
+
+                <app-custom-select
+                        label="Categoría"
+                        icon="tag"
+                        emptyLabel="Todas"
+                        [emptyValue]="''"
+                        [control]="filterProductsForm.controls.idCategory"
+                        [options]="categoryOptionsFilterProducts()"
+                        [loading]="isLoadingCategoriesFilterProducts()"
+                        (searchChange)="onCategoryFilterSearchProducts($event)" />
+
+                <app-custom-select
+                        label="Tipo"
+                        icon="clock"
+                        emptyLabel="Todos"
+                        [emptyValue]="''"
+                        [searchable]="false"
+                        [control]="filterProductsForm.controls.isPerishable"
+                        [options]="perishableOptionsProducts" />
+
+                <app-custom-select
+                        label="Estado"
+                        icon="check"
+                        emptyLabel="Todos"
+                        [emptyValue]="''"
+                        [searchable]="false"
+                        [control]="filterProductsForm.controls.isActive"
+                        [options]="statusOptionsProducts" />
+            </div>
+
+            <button
+                    type="button"
+                    (click)="clearProductsFilters()"
+                    class="cursor-pointer self-end rounded-2xl border border-gray-200 px-4 py-2.5 text-xs font-bold text-gray-600 transition-colors hover:bg-gray-50 lg:self-center dark:border-zinc-700 dark:text-gray-300 dark:hover:bg-zinc-800">
+                Limpiar filtros
+            </button>
+        </div>
+
+        @if (isLoadingProducts()) {
+            <div class="rounded-2xl border border-dashed border-gray-200 p-8 text-center text-sm text-gray-500 dark:border-zinc-800">
+                Cargando catálogo de productos...
+            </div>
+        } @else if (productsList().length === 0) {
+            <div class="rounded-2xl border border-dashed border-gray-200 p-10 text-center dark:border-zinc-800">
+                <mat-icon svgIcon="package" class="mx-auto mb-3 h-10 w-10 text-gray-400"></mat-icon>
+                <div class="text-base font-bold text-gray-800 dark:text-gray-200">
+                    No existen productos registrados con los filtros actuales
+                </div>
+            </div>
+        } @else {
+            <app-table-custom
+                    [dataSource]="productsDataSource()"
+                    [displayedColumns]="displayedColumnsProducts"
+                    [columnDefs]="columnDefsProducts" />
+        }
+
+        <app-paginator-custom
+                [totalRecords]="totalRecordsProducts()"
+                [pageSize]="pageSizeProducts()"
+                [pageIndex]="pageIndexProducts()"
+                [pageSizeOptions]="[10, 25, 50, 100]"
+                (pageChange)="handleProductsPageChange($event)"
+                (pageSizeChange)="handleProductsPageSizeChange($event)" />
+    </section>
+</div>

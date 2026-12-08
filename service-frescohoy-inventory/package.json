@@ -1,0 +1,111 @@
+{
+  "name": "service-frescohoy-inventory",
+  "version": "1.0.0",
+  "description": "Plataforma web transaccional de inventario perecedero FEFO y rescate dinámico anti-merma FrescoHoy",
+  "author": "FrescoHoy Team",
+  "private": true,
+  "license": "UNLICENSED",
+  "engines": {
+    "node": ">=22 <23",
+    "npm": ">=10 <11"
+  },
+  "scripts": {
+    "check-node": "ts-node scripts/check-node.ts",
+    "ensure-schema": "ts-node scripts/ensure-schema.ts",
+    "build": "nest build",
+    "format": "prettier --write \"src/**/*.ts\" \"scripts/**/*.ts\"",
+    "start": "nest start",
+    "start:dev": "npm run check-node && cross-env ENVIRONMENT=development MODE=default npm run migration:run && cross-env ENVIRONMENT=development MODE=default nest start --watch",
+    "start:dev:seed": "npm run check-node && cross-env ENVIRONMENT=development MODE=default npm run migration:run && npm run seed:run && cross-env ENVIRONMENT=development MODE=default nest start --watch",
+    "start:prod": "npm run check-node && cross-env ENVIRONMENT=production MODE=default npm run migration:run && cross-env ENVIRONMENT=production MODE=default node dist/src/main",
+    "typeorm": "ts-node ./node_modules/typeorm/cli",
+    "migration:run": "cross-env ENVIRONMENT=development MODE=default npm run ensure-schema && cross-env ENVIRONMENT=development MODE=default npm run typeorm migration:run -- -d config/typeorm.ts",
+    "migration:show": "cross-env ENVIRONMENT=development MODE=default npm run typeorm migration:show -- -d config/typeorm.ts",
+    "migration:revert": "cross-env ENVIRONMENT=development MODE=default npm run typeorm -- -d config/typeorm.ts migration:revert",
+    "migration:run:test": "cross-env ENVIRONMENT=development MODE=testing npm run ensure-schema && cross-env ENVIRONMENT=development MODE=testing npm run typeorm migration:run -- -d config/typeorm.testing.ts",
+    "seed:run": "cross-env ENVIRONMENT=development MODE=default ts-node -r tsconfig-paths/register src/seed/run-seed.ts",
+    "start:debug": "nest start --debug --watch",
+    "lint": "eslint \"{src,apps,libs,test}/**/*.ts\"",
+    "test": "cross-env ENVIRONMENT=development MODE=testing jest --detectOpenHandles --testTimeout=30000 --colors --verbose --forceExit",
+    "test:watch": "jest --watch",
+    "test:cov": "jest --coverage",
+    "test:e2e": "jest --config ./test/jest-e2e.json"
+  },
+  "dependencies": {
+    "@nestjs/common": "^11.0.1",
+    "@nestjs/config": "4.0.2",
+    "@nestjs/core": "^11.0.1",
+    "@nestjs/jwt": "11.0.1",
+    "@nestjs/passport": "11.0.5",
+    "@nestjs/platform-express": "^11.0.1",
+    "@nestjs/swagger": "11.2.1",
+    "@nestjs/typeorm": "11.0.0",
+    "axios": "1.13.2",
+    "bcryptjs": "3.0.3",
+    "bignumber.js": "11.1.1",
+    "body-parser": "2.2.0",
+    "class-transformer": "0.5.1",
+    "class-validator": "0.14.2",
+    "moment": "2.30.1",
+    "nestjs-i18n": "10.5.1",
+    "passport": "0.7.0",
+    "passport-jwt": "4.0.1",
+    "passport-local": "1.0.0",
+    "pg": "^8.16.3",
+    "reflect-metadata": "^0.2.2",
+    "rxjs": "^7.8.1",
+    "swagger-ui-express": "5.0.1"
+  },
+  "devDependencies": {
+    "@eslint/eslintrc": "^3.2.0",
+    "@eslint/js": "^9.18.0",
+    "@nestjs/cli": "^11.0.0",
+    "@nestjs/schematics": "^11.0.0",
+    "@nestjs/testing": "^11.0.1",
+    "@types/bcryptjs": "2.4.6",
+    "@types/express": "^5.0.0",
+    "@types/jest": "30.0.0",
+    "@types/node": "^22.19.19",
+    "@types/passport-jwt": "4.0.1",
+    "@types/pg": "8.18.0",
+    "@types/supertest": "^6.0.2",
+    "cross-env": "10.1.0",
+    "dotenv": "^16.4.7",
+    "eslint": "^9.18.0",
+    "eslint-config-prettier": "^10.0.1",
+    "eslint-plugin-prettier": "^5.2.2",
+    "globals": "^16.0.0",
+    "jest": "^30.0.0",
+    "jest-environment-node": "^30.4.1",
+    "prettier": "^3.4.2",
+    "source-map-support": "^0.5.21",
+    "supertest": "^7.1.4",
+    "ts-jest": "^29.2.5",
+    "ts-loader": "^9.5.2",
+    "ts-node": "^10.9.2",
+    "tsconfig-paths": "^4.2.0",
+    "typeorm": "0.3.27",
+    "typescript": "^5.7.3",
+    "typescript-eslint": "^8.20.0"
+  },
+  "jest": {
+    "moduleFileExtensions": [
+      "js",
+      "json",
+      "ts"
+    ],
+    "rootDir": "src",
+    "testRegex": ".*\\.spec\\.ts$",
+    "transform": {
+      "^.+\\.(t|j)s$": "ts-jest"
+    },
+    "collectCoverageFrom": [
+      "**/*.(t|j)s"
+    ],
+    "coverageDirectory": "../coverage",
+    "testEnvironment": "node",
+    "setupFiles": [
+      "<rootDir>/../config/set-env.ts"
+    ]
+  }
+}

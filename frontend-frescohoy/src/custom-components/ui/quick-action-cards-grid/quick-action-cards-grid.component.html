@@ -1,0 +1,42 @@
+<div [class]="gridClass">
+    @for (item of items; track item.id || item.title) {
+        <button
+            type="button"
+            [disabled]="item.disabled"
+            (click)="onCardClick(item)"
+            [class]="'group relative flex flex-col items-center justify-center gap-2 rounded-2xl border p-3.5 text-center transition-all shadow-xs overflow-hidden w-full min-w-0 ' +
+                (item.disabled
+                    ? 'opacity-50 cursor-not-allowed border-gray-200 bg-gray-50 dark:bg-zinc-800/30 dark:border-zinc-800'
+                    : 'cursor-pointer hover:-translate-y-0.5 hover:shadow-md ' + getCardBgClass(item))">
+            
+            @if (item.badge !== undefined && item.badge !== null && item.badge !== '') {
+                <span class="absolute top-2.5 right-2.5 inline-flex items-center justify-center rounded-full bg-blue-600 px-1.5 py-0.5 text-[10px] font-bold text-white shadow-xs">
+                    {{ item.badge }}
+                </span>
+            }
+
+            <div [class]="'flex h-10 w-10 shrink-0 items-center justify-center rounded-xl shadow-xs transition-transform ' +
+                (item.disabled ? 'bg-gray-100 text-gray-400 dark:bg-zinc-800 dark:text-gray-500' : getIconBgClass(item) + ' ' + getIconColorClass(item) + ' group-hover:scale-105')">
+                @if (item.iconSvg) {
+                    <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" [attr.d]="item.iconSvg"/>
+                    </svg>
+                }
+            </div>
+
+            <div class="flex flex-col items-center w-full min-w-0 px-1">
+                <div [title]="item.title"
+                     [class]="'text-xs font-bold transition-colors line-clamp-2 leading-tight break-words text-center w-full ' +
+                    (item.disabled ? 'text-gray-400 dark:text-gray-500' : 'text-gray-900 dark:text-gray-100 group-hover:text-blue-600 dark:group-hover:text-blue-400')">
+                    {{ item.title }}
+                </div>
+                @if (item.description) {
+                    <div [title]="item.description"
+                         class="text-[10px] text-gray-400 font-medium truncate w-full mt-0.5">
+                        {{ item.description }}
+                    </div>
+                }
+            </div>
+        </button>
+    }
+</div>

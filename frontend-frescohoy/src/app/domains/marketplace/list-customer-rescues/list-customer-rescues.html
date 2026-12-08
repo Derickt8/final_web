@@ -1,0 +1,48 @@
+<div class="flex w-full flex-col gap-6 p-6 sm:p-10">
+    <header class="flex flex-col gap-2 border-b border-gray-200 pb-6 dark:border-zinc-800">
+        <div class="text-xs font-extrabold tracking-widest text-emerald-600 uppercase dark:text-emerald-400">
+            Historial de Pedidos
+        </div>
+        <h1 class="text-2xl font-extrabold tracking-tight text-gray-900 sm:text-3xl dark:text-gray-100">
+            Mis Compras
+        </h1>
+        <p class="text-sm text-gray-500 dark:text-gray-400">
+            Comprobantes de tus compras en promoción y retiro en tienda.
+        </p>
+    </header>
+
+    <section class="flex flex-col gap-4 rounded-3xl border border-gray-200 bg-white p-5 shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
+        <div class="max-w-md">
+            <app-search-custom
+                    [searchValue]="searchRescuesControl"
+                    label="Buscar por producto o comercio"
+                    placeholder="Ej. Yogurt, Queso, San Juan..." />
+        </div>
+
+        @if (isLoadingRescues()) {
+            <div class="rounded-2xl border border-dashed border-gray-200 p-8 text-center text-sm text-gray-500 dark:border-zinc-800">
+                Cargando historial de rescates...
+            </div>
+        } @else if (customerRescues().length === 0) {
+            <div class="rounded-2xl border border-dashed border-gray-200 p-10 text-center dark:border-zinc-800">
+                <mat-icon svgIcon="shopping-bag" class="mx-auto mb-3 h-10 w-10 text-gray-400"></mat-icon>
+                <div class="text-base font-bold text-gray-800 dark:text-gray-200">
+                    Aún no has realizado compras en FrescoHoy
+                </div>
+            </div>
+        } @else {
+            <app-table-custom
+                    [dataSource]="rescuesDataSource()"
+                    [displayedColumns]="displayedColumnsRescues"
+                    [columnDefs]="columnDefsRescues" />
+        }
+
+        <app-paginator-custom
+                [totalRecords]="totalRecordsRescues()"
+                [pageSize]="pageSizeRescues()"
+                [pageIndex]="pageIndexRescues()"
+                [pageSizeOptions]="[10, 25, 50, 100]"
+                (pageChange)="handleRescuesPageChange($event)"
+                (pageSizeChange)="handleRescuesPageSizeChange($event)" />
+    </section>
+</div>

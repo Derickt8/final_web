@@ -1,0 +1,39 @@
+<mat-sidenav-container class="absolute inset-0 h-full w-full bg-neutral-100 dark:bg-neutral-950">
+    <mat-sidenav
+            class="w-70 border-r border-neutral-200 scheme-dark dark:border-neutral-800 dark:bg-neutral-900"
+            [mode]="'side'"
+            [opened]="isSidebarOpen()"
+            fixedInViewport
+            #sidenav="matSidenav">
+        <admin-sidebar />
+    </mat-sidenav>
+
+    <mat-sidenav-content
+            class="min-h-screen transition-all duration-300"
+            [ngClass]="isSidebarOpen() ? 'ml-70' : 'ml-0'">
+        <div class="flex items-center justify-between border-b border-neutral-200 bg-white px-4 py-2.5 dark:border-neutral-800 dark:bg-neutral-900">
+            <div class="flex items-center gap-3">
+                <button
+                        type="button"
+                        matIconButton
+                        (click)="toggleSidebar()">
+                    <mat-icon svgIcon="panel-left" />
+                </button>
+                <a
+                        routerLink="/marketplace"
+                        class="inline-flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-1.5 text-xs font-bold text-emerald-700 transition-colors hover:bg-emerald-100 dark:border-emerald-900/50 dark:bg-emerald-950/30 dark:text-emerald-300">
+                    <mat-icon svgIcon="shopping-bag" class="h-4 w-4"></mat-icon>
+                    <span>Marketplace FrescoHoy</span>
+                </a>
+            </div>
+
+            <div class="flex items-center gap-x-2">
+                <scheme-switcher />
+            </div>
+        </div>
+
+        <div class="w-full">
+            <router-outlet />
+        </div>
+    </mat-sidenav-content>
+</mat-sidenav-container>

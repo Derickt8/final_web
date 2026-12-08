@@ -1,0 +1,179 @@
+<div class="flex w-full flex-col gap-6 p-6 sm:p-10">
+    <header class="flex flex-col gap-2 border-b border-gray-200 pb-6 dark:border-zinc-800">
+        <div class="text-xs font-extrabold tracking-widest text-emerald-600 uppercase dark:text-emerald-400">
+            Gestión de Salidas
+        </div>
+        <h1 class="text-2xl font-extrabold tracking-tight text-gray-900 sm:text-3xl dark:text-gray-100">
+            Salidas de Stock
+        </h1>
+        <p class="text-sm text-gray-500 dark:text-gray-400">
+            Descuenta automáticamente los lotes vigentes más próximos a vencer sin selección manual.
+        </p>
+    </header>
+
+    <div class="grid grid-cols-1 gap-6 xl:grid-cols-12">
+        <section class="rounded-3xl border border-gray-200 bg-white p-6 shadow-sm xl:col-span-5 dark:border-zinc-800 dark:bg-zinc-900">
+            <h2 class="mb-4 text-lg font-extrabold text-gray-900 dark:text-gray-100">
+                Parámetros de Salida
+            </h2>
+
+            <form (submit)="executeDispatch($event)" class="flex flex-col gap-4">
+                <div>
+                    <app-custom-select
+                            label="Producto a despachar *"
+                            icon="package"
+                            placeholder="Buscar producto (mínimo 3 letras)..."
+                            [formField]="dispatchForm.idProduct"
+                            [options]="productOptionsDispatch()"
+                            [loading]="isLoadingProductsDispatch()"
+                            (searchChange)="onProductSearchDispatch($event)"
+                            (selectionChange)="onProductSelectedDispatch($event)" />
+                    @if (dispatchForm.idProduct().touched() && dispatchForm.idProduct().invalid()) {
+                        <div class="mt-1 px-1 text-xs font-medium text-red-500">
+                            @for (error of dispatchForm.idProduct().errors(); track error.kind) {
+                                <div>{{ error.message }}</div>
+                            }
+                        </div>
+                    }
+                </div>
+
+                <div>
+                    <app-custom-select
+                            label="Presentación de Salida"
+                            icon="boxes"
+                            emptyLabel="Unidad base directa"
+                            [emptyValue]="''"
+                            [searchable]="false"
+                            [formField]="dispatchForm.idProductUnit"
+                            [options]="productUnitOptionsDispatch()"
+                            [loading]="isLoadingUnitsDispatch()" />
+                </div>
+
+                <div class="flex flex-col gap-1.5">
+                    <label for="dispatchQuantity" class="px-1 text-xs font-bold text-gray-500 uppercase">
+                        Cantidad ({{ selectedUnitDispatch()?.unit?.symbol ?? 'Uds Base' }}) *
+                    </label>
+                    <input
+                            id="dispatchQuantity"
+                            type="number"
+                            step="1"
+                            [formField]="dispatchForm.requestedQuantity"
+                            class="w-full rounded-2xl border border-gray-200 bg-white px-4 py-3 text-sm font-bold outline-none focus:ring-2 focus:ring-emerald-500 dark:border-zinc-800 dark:bg-zinc-950" />
+                    @if (dispatchForm.requestedQuantity().touched() && dispatchForm.requestedQuantity().invalid()) {
+                        <div class="px-1 text-xs font-medium text-red-500">
+                            @for (error of dispatchForm.requestedQuantity().errors(); track error.kind) {
+                                <div>{{ error.message }}</div>
+                            }
+                        </div>
+                    }
+                </div>
+
+                <div class="rounded-2xl border border-emerald-200 bg-emerald-50/70 px-4 py-2.5 text-xs font-semibold text-emerald-800 dark:border-emerald-900/40 dark:bg-emerald-950/30 dark:text-emerald-300">
+                    Salida automática sobre los lotes más próximos a vencer: <strong>{{ computedBaseUnitsDispatch() }} unidades base exactas</strong>.
+                </div>
+
+                <div class="flex flex-col gap-1.5">
+                    <div class="flex items-center justify-between px-1">
+                        <label for="dispatchNotes" class="text-xs font-bold text-gray-500 uppercase">Nota / Referencia</label>
+                        <span class="text-xs text-gray-400">{{ dispatchFormModel().notes.length }}/500</span>
+                    </div>
+                    <textarea
+                            id="dispatchNotes"
+                            rows="3"
+                            placeholder="Ej. Pedido caja principal o comprobante de salida"
+                            [formField]="dispatchForm.notes"
+                            class="w-full rounded-2xl border border-gray-200 bg-white px-4 py-3 text-sm outline-none focus:ring-2 focus:ring-emerald-500 dark:border-zinc-800 dark:bg-zinc-950"></textarea>
+                </div>
+
+                <button
+                        type="submit"
+                        [disabled]="isSubmittingDispatch()"
+                        class="mt-2 flex w-full cursor-pointer items-center justify-center gap-2 rounded-2xl bg-emerald-600 px-6 py-3.5 text-sm font-bold text-white shadow-sm transition-colors hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-50">
+                    <mat-icon svgIcon="arrow-right-left" class="h-4 w-4"></mat-icon>
+                    <span>{{ isSubmittingDispatch() ? 'Procesando salida...' : 'Registrar Salida' }}</span>
+                </button>
+            </form>
+        </section>
+
+        <section class="rounded-3xl border border-gray-200 bg-white p-6 shadow-sm xl:col-span-7 dark:border-zinc-800 dark:bg-zinc-900">
+            <h2 class="mb-4 text-lg font-extrabold text-gray-900 dark:text-gray-100">
+                Desglose Automático por Lote
+            </h2>
+
+            @if (lastDispatchResult(); as receipt) {
+                <div class="flex flex-col gap-5">
+                    <div class="grid grid-cols-1 gap-3 rounded-2xl border border-emerald-200 bg-emerald-50/60 p-4 sm:grid-cols-3 dark:border-emerald-900/40 dark:bg-emerald-950/30">
+                        <div>
+                            <div class="text-[11px] font-bold text-gray-500 uppercase">Producto Despachado</div>
+                            <div class="text-sm font-extrabold text-gray-900 dark:text-gray-100">
+                                {{ receipt.productName }}
+                            </div>
+                            <div class="text-xs text-gray-500">
+                                {{ receipt.requestedQuantity }} {{ receipt.unitMeasure }} · {{ receipt.executedAt | date:'dd/MM/yyyy HH:mm' }}
+                            </div>
+                        </div>
+                        <div>
+                            <div class="text-[11px] font-bold text-gray-500 uppercase">Total Cobrado</div>
+                            <div class="text-2xl font-extrabold text-emerald-700 dark:text-emerald-400">
+                                ${{ receipt.totalAmount | number:'1.2-2' }}
+                            </div>
+                            <div class="text-xs text-gray-500">
+                                Precio regular: ${{ receipt.normalTotalAmount | number:'1.2-2' }}
+                            </div>
+                        </div>
+                        <div>
+                            <div class="text-[11px] font-bold text-gray-500 uppercase">Ahorro Aplicado</div>
+                            <div class="text-2xl font-extrabold text-amber-600 dark:text-amber-400">
+                                ${{ receipt.savedAmount | number:'1.2-2' }}
+                            </div>
+                            <div class="text-xs text-gray-500">
+                                {{ receipt.breakdown.length }} lote(s) consumido(s)
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="flex flex-col gap-3">
+                        @for (item of receipt.breakdown; track item.idLot) {
+                            <div class="flex flex-col justify-between gap-3 rounded-2xl border border-gray-200 p-4 sm:flex-row sm:items-center dark:border-zinc-800">
+                                <div class="flex flex-col gap-1">
+                                    <div class="flex items-center gap-2">
+                                        <span class="font-bold text-gray-900 dark:text-gray-100">
+                                            {{ item.lotCode }}
+                                        </span>
+                                        <span
+                                                class="rounded-full px-2.5 py-0.5 text-xs font-bold"
+                                                [ngClass]="item.movementType === 'RESCUE_SALE' ? 'bg-amber-100 text-amber-800 dark:bg-amber-950/50 dark:text-amber-300' : 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-300'">
+                                            {{ item.movementType === 'RESCUE_SALE' ? 'Venta en Oferta' : 'Venta Normal' }}
+                                        </span>
+                                    </div>
+                                    <div class="text-xs text-gray-500">
+                                        {{ item.expirationDate ? ('Vence: ' + (item.expirationDate | date:'dd/MM/yyyy')) : 'No perecedero' }} · Stock: {{ item.stockBefore }} → {{ item.stockAfter }} uds
+                                    </div>
+                                </div>
+
+                                <div class="text-right">
+                                    <div class="text-sm font-extrabold text-gray-900 dark:text-gray-100">
+                                        {{ item.quantityDeducted }} uds × ${{ item.appliedPrice | number:'1.2-2' }} = ${{ item.subtotal | number:'1.2-2' }}
+                                    </div>
+                                    <div class="text-xs text-gray-400">
+                                        Base: ${{ item.basePrice | number:'1.2-2' }}
+                                    </div>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                </div>
+            } @else {
+                <div class="rounded-2xl border border-dashed border-gray-200 p-10 text-center dark:border-zinc-800">
+                    <mat-icon svgIcon="arrow-right-left" class="mx-auto mb-3 h-10 w-10 text-gray-400"></mat-icon>
+                    <div class="text-base font-bold text-gray-700 dark:text-gray-200">
+                        Sin salidas registradas en esta sesión
+                    </div>
+                    <p class="mt-1 text-sm text-gray-500">
+                        Selecciona un producto y confirma una cantidad para observar el descuento automático lote por lote.
+                    </p>
+                </div>
+            }
+        </section>
+    </div>
+</div>

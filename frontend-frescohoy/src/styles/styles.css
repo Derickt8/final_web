@@ -1,0 +1,101 @@
+@import 'tailwindcss' important;
+@import './tailwind/variants.css';
+@import './tailwind/theme.css';
+@import './tailwind/utilities.css';
+
+@import '@angular/cdk/overlay-prebuilt.css';
+
+@import './base/base.css';
+@import './base/typography.css';
+
+@import './components/a.css';
+@import './components/input.css';
+@import './components/kbd.css';
+@import './components/material.css';
+
+@import './third-party/lucide-icons.css';
+@import 'leaflet/dist/leaflet.css';
+
+.custom-dialog-panel .mat-mdc-dialog-container,
+.custom-dialog-panel .mat-mdc-dialog-surface {
+  padding: 0 !important;
+  border-radius: 24px !important;
+  overflow: visible !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+.scheme-dark .custom-dialog-panel .mat-mdc-dialog-surface {
+  background: transparent !important;
+}
+
+.animate-fadeIn {
+  animation: fadeIn 0.35s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+html:has(admin-layout),
+html:has(admin-layout) body {
+  height: 100% !important;
+  overflow: hidden !important;
+}
+
+html:has(admin-layout) app-root {
+  height: 100% !important;
+  display: flex !important;
+  flex-direction: column !important;
+}
+
+html:has(admin-layout) admin-layout {
+  display: flex !important;
+  flex-direction: column !important;
+  height: 100% !important;
+  width: 100% !important;
+  overflow: hidden !important;
+}
+
+html:has(admin-layout) .mat-drawer-container {
+  height: 100% !important;
+  flex: 1 1 auto !important;
+}
+
+html:has(admin-layout) .mat-drawer-content {
+  height: 100% !important;
+  overflow-y: auto !important;
+  overflow-x: hidden !important;
+}
+
+#fuse mat-icon svg,
+mat-icon svg {
+  width: 100% !important;
+  height: 100% !important;
+}
+
+#fuse mat-icon,
+mat-icon {
+  box-sizing: content-box !important;
+}
+
+@layer utilities {
+  .cdk-overlay-container {
+    z-index: 5000 !important;
+  }
+
+  body > .swal2-container,
+  div.swal2-container,
+  .swal2-container,
+  .mat-mdc-dialog-surface .swal2-container {
+    z-index: 99999999 !important;
+    position: fixed !important;
+  }
+}

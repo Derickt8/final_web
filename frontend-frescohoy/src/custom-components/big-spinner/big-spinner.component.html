@@ -1,0 +1,19 @@
+<div class="flex flex-col items-center justify-center gap-4 py-8 select-none">
+    <div class="relative flex items-center justify-center w-20 h-20">
+        <svg class="w-full h-full animate-spin text-blue-600 dark:text-blue-500" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="50" cy="15" r="7.5" fill="currentColor" opacity="1.00"/>
+            <circle cx="75" cy="25" r="7.5" fill="currentColor" opacity="0.875"/>
+            <circle cx="85" cy="50" r="7.5" fill="currentColor" opacity="0.75"/>
+            <circle cx="75" cy="75" r="7.5" fill="currentColor" opacity="0.625"/>
+            <circle cx="50" cy="85" r="7.5" fill="currentColor" opacity="0.50"/>
+            <circle cx="25" cy="75" r="7.5" fill="currentColor" opacity="0.375"/>
+            <circle cx="15" cy="50" r="7.5" fill="currentColor" opacity="0.25"/>
+            <circle cx="25" cy="25" r="7.5" fill="currentColor" opacity="0.125"/>
+        </svg>
+    </div>
+    @if (text) {
+        <span class="text-sm font-semibold tracking-wide text-gray-600 dark:text-gray-300 animate-pulse">
+            {{ text }}
+        </span>
+    }
+</div>

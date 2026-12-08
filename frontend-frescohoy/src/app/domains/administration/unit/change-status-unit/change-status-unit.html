@@ -1,0 +1,45 @@
+<div class="flex w-full flex-col gap-5 rounded-3xl bg-white p-6 dark:bg-zinc-900">
+    <div class="flex items-center justify-between border-b border-gray-200 pb-4 dark:border-zinc-800">
+        <div class="flex items-center gap-3">
+            <div class="flex h-10 w-10 items-center justify-center rounded-2xl bg-amber-50 text-amber-600 dark:bg-amber-950/40 dark:text-amber-400">
+                <mat-icon svgIcon="power" class="h-5 w-5"></mat-icon>
+            </div>
+            <div>
+                <h2 class="text-lg font-extrabold text-gray-900 dark:text-gray-100">
+                    {{ targetIsActive ? 'Activar Presentación' : 'Desactivar Presentación' }}
+                </h2>
+                <div class="text-xs text-gray-500">
+                    {{ unitData.code }} ({{ unitData.symbol }}) · {{ unitData.name }}
+                </div>
+            </div>
+        </div>
+        <button
+                type="button"
+                mat-icon-button
+                (click)="closeStatusUnitModal()"
+                aria-label="Cerrar modal">
+            <mat-icon svgIcon="x" class="h-5 w-5 text-gray-500"></mat-icon>
+        </button>
+    </div>
+
+    <p class="text-sm text-gray-600 dark:text-gray-300">
+        ¿Confirmas que deseas <strong>{{ targetIsActive ? 'activar' : 'desactivar' }}</strong> esta presentación global para la configuración de productos?
+    </p>
+
+    <div class="flex justify-end gap-3 border-t border-gray-100 pt-4 dark:border-zinc-800">
+        <button
+                type="button"
+                (click)="closeStatusUnitModal()"
+                class="cursor-pointer rounded-2xl bg-gray-100 px-5 py-2.5 text-sm font-bold text-gray-700 hover:bg-gray-200 dark:bg-zinc-800 dark:text-gray-200">
+            Cancelar
+        </button>
+        <button
+                type="button"
+                [disabled]="isSubmittingUnitStatus()"
+                (click)="confirmStatusChangeUnit()"
+                class="cursor-pointer rounded-2xl px-6 py-2.5 text-sm font-bold text-white shadow-sm transition-colors disabled:cursor-not-allowed disabled:opacity-50"
+                [class]="targetIsActive ? 'bg-emerald-600 hover:bg-emerald-700' : 'bg-red-600 hover:bg-red-700'">
+            {{ isSubmittingUnitStatus() ? 'Procesando...' : (targetIsActive ? 'Confirmar Activación' : 'Confirmar Desactivación') }}
+        </button>
+    </div>
+</div>

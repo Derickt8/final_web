@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+    <defs>
+        <linearGradient id="frescohoyGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#059669" />
+            <stop offset="100%" stop-color="#047857" />
+        </linearGradient>
+    </defs>
+    <rect width="64" height="64" rx="16" fill="url(#frescohoyGrad)" />
+    <path d="M19 24C19 21.7909 20.7909 20 23 20H41C43.2091 20 45 21.7909 45 24V44C45 46.2091 43.2091 48 41 48H23C20.7909 48 19 46.2091 19 44V24Z" fill="#FFFFFF" fill-opacity="0.96" />
+    <path d="M26 20V17C26 13.6863 28.6863 11 32 11C35.3137 11 38 13.6863 38 17V20" stroke="#D97706" stroke-width="3.5" stroke-linecap="round" />
+    <path d="M25 36C25 30.4772 29.4772 26 35 26C37.5 26 39.2 26.8 39.2 26.8C39.2 26.8 39.6 31.8 36.2 35.8C32.8 39.8 27.6 39.6 25 36Z" fill="#059669" />
+    <path d="M26.5 39.5C29.5 36 33 33 36.5 30.5" stroke="#D97706" stroke-width="2.2" stroke-linecap="round" />
+    <circle cx="42" cy="41" r="4" fill="#D97706" />
+</svg>

@@ -1,0 +1,106 @@
+<div class="flex max-h-[92vh] w-full flex-col gap-5 overflow-hidden rounded-3xl bg-white p-6 dark:bg-zinc-900">
+    <div class="flex items-center justify-between border-b border-gray-200 pb-4 dark:border-zinc-800">
+        <div>
+            <div class="text-xs font-extrabold tracking-widest text-emerald-600 uppercase dark:text-emerald-400">
+                Configuración de Catálogo
+            </div>
+            <h2 class="text-xl font-extrabold text-gray-900 dark:text-gray-100">
+                {{ isEditModeCategory ? 'Editar Categoría' : 'Nueva Categoría' }}
+            </h2>
+        </div>
+        <button
+                type="button"
+                mat-icon-button
+                (click)="closeCategoryModal()"
+                aria-label="Cerrar modal">
+            <mat-icon svgIcon="x" class="h-5 w-5 text-gray-500"></mat-icon>
+        </button>
+    </div>
+
+    <form (submit)="saveCategory($event)" class="flex flex-1 flex-col gap-4 overflow-y-auto pr-1">
+        <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <div class="flex flex-col gap-1.5">
+                <div class="flex items-center justify-between px-1">
+                    <label for="categoryCodeInput" class="text-xs font-bold text-gray-500 uppercase">Código *</label>
+                    <span class="text-xs text-gray-400">{{ categoryFormModel().code.length }}/50</span>
+                </div>
+                <input
+                        id="categoryCodeInput"
+                        type="text"
+                        placeholder="Ej. LACTEOS"
+                        [formField]="categoryForm.code"
+                        (input)="handleCategoryCodeInput($event)"
+                        class="w-full rounded-2xl border border-gray-200 bg-white px-4 py-2.5 text-sm uppercase outline-none focus:ring-2 focus:ring-emerald-500 dark:border-zinc-800 dark:bg-zinc-950" />
+                @if (categoryForm.code().touched() && categoryForm.code().invalid()) {
+                    <div class="px-1 text-xs font-medium text-red-500">
+                        @for (error of categoryForm.code().errors(); track error.kind) {
+                            <div>{{ error.message }}</div>
+                        }
+                    </div>
+                }
+            </div>
+
+            <div class="flex flex-col gap-1.5">
+                <div class="flex items-center justify-between px-1">
+                    <label for="categoryNameInput" class="text-xs font-bold text-gray-500 uppercase">Nombre *</label>
+                    <span class="text-xs text-gray-400">{{ categoryFormModel().name.length }}/100</span>
+                </div>
+                <input
+                        id="categoryNameInput"
+                        type="text"
+                        placeholder="Ej. Lácteos y Refrigerados"
+                        [formField]="categoryForm.name"
+                        class="w-full rounded-2xl border border-gray-200 bg-white px-4 py-2.5 text-sm outline-none focus:ring-2 focus:ring-emerald-500 dark:border-zinc-800 dark:bg-zinc-950" />
+                @if (categoryForm.name().touched() && categoryForm.name().invalid()) {
+                    <div class="px-1 text-xs font-medium text-red-500">
+                        @for (error of categoryForm.name().errors(); track error.kind) {
+                            <div>{{ error.message }}</div>
+                        }
+                    </div>
+                }
+            </div>
+        </div>
+
+        <div class="flex flex-col gap-1.5">
+            <span class="px-1 text-xs font-bold text-gray-500 uppercase">Descripción</span>
+            <app-rich-text-editor-custom
+                    placeholder="Detalle de productos agrupados en esta categoría..."
+                    [maxLength]="500"
+                    [minHeight]="'110px'"
+                    [value]="categoryFormModel().description"
+                    (valueChange)="onCategoryDescriptionChange($event)" />
+        </div>
+
+        <div class="flex items-center justify-between rounded-2xl border border-gray-200 bg-gray-50 px-4 py-3 dark:border-zinc-800 dark:bg-zinc-950/50">
+            <div class="flex items-center gap-2">
+                <mat-icon svgIcon="binary" class="h-4 w-4 text-emerald-600"></mat-icon>
+                <span class="text-sm font-bold text-gray-700 dark:text-gray-200">
+                    Estado: {{ categoryFormModel().isActive ? 'Activa' : 'Inactiva' }}
+                </span>
+            </div>
+            <button
+                    type="button"
+                    (click)="toggleCategoryActive()"
+                    class="cursor-pointer rounded-xl px-3 py-1.5 text-xs font-bold transition-colors"
+                    [class]="categoryFormModel().isActive ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-300' : 'bg-gray-200 text-gray-700 dark:bg-zinc-800 dark:text-gray-300'">
+                {{ categoryFormModel().isActive ? 'Activa' : 'Inactiva' }}
+            </button>
+        </div>
+
+        <div class="sticky bottom-0 z-20 mt-2 flex justify-end gap-3 border-t border-gray-100 bg-white/95 pt-4 backdrop-blur dark:border-zinc-800 dark:bg-zinc-900/95">
+            <button
+                    type="button"
+                    (click)="closeCategoryModal()"
+                    class="cursor-pointer rounded-2xl bg-gray-100 px-5 py-2.5 text-sm font-bold text-gray-700 hover:bg-gray-200 dark:bg-zinc-800 dark:text-gray-200">
+                Cancelar
+            </button>
+            <button
+                    type="submit"
+                    [disabled]="isSubmittingCategory()"
+                    class="flex cursor-pointer items-center gap-2 rounded-2xl bg-emerald-600 px-6 py-2.5 text-sm font-bold text-white shadow-sm hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-50">
+                <mat-icon svgIcon="check" class="h-4 w-4"></mat-icon>
+                <span>{{ isSubmittingCategory() ? 'Guardando...' : (isEditModeCategory ? 'Actualizar Categoría' : 'Crear Categoría') }}</span>
+            </button>
+        </div>
+    </form>
+</div>

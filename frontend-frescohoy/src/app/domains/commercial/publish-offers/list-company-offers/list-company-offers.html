@@ -1,0 +1,88 @@
+<div class="flex w-full flex-col gap-6 p-6 sm:p-10">
+    <header class="flex flex-col gap-4 border-b border-gray-200 pb-6 lg:flex-row lg:items-center lg:justify-between dark:border-zinc-800">
+        <div>
+            <div class="text-xs font-extrabold tracking-widest text-emerald-600 uppercase dark:text-emerald-400">
+                Comercial · Tienda del Cliente
+            </div>
+            <h1 class="mt-1 text-2xl font-extrabold tracking-tight text-gray-900 sm:text-3xl dark:text-gray-100">
+                Publicar Ofertas
+            </h1>
+            <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">
+                Publica cualquier lote disponible con descuento especial para que aparezca de inmediato en la pestaña Comprar Ofertas del cliente.
+            </p>
+        </div>
+
+        <app-button-create-custom
+                [data]="publishOfferButtonConfig"
+                (click)="openPublishOfferModal()" />
+    </header>
+
+    <section class="grid grid-cols-1 gap-4 sm:grid-cols-3">
+        @for (card of statCardsOffers(); track card.title) {
+            <app-card-custom
+                    [title]="card.title"
+                    [value]="card.value"
+                    [subtext]="card.subtext"
+                    [svgIcon]="card.svgIcon"
+                    [iconClass]="card.iconClass"
+                    [iconBgClass]="card.iconBgClass"
+                    [variant]="'right-icon'" />
+        }
+    </section>
+
+    <section class="flex flex-col gap-4 rounded-3xl border border-gray-200 bg-white p-5 shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
+        <div class="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+            <div class="grid flex-1 grid-cols-1 gap-3 md:grid-cols-2">
+                <app-search-custom
+                        [searchValue]="searchOffersControl"
+                        label="Buscar oferta por producto o lote"
+                        placeholder="Ej. Yogurt, Pan, LOT-..." />
+
+                <app-custom-select
+                        label="Visibilidad en Tienda"
+                        icon="tag"
+                        emptyLabel="Todas las ofertas"
+                        [emptyValue]="''"
+                        [searchable]="false"
+                        [control]="filterOffersForm.controls.isActive"
+                        [options]="statusFilterOptionsOffers" />
+            </div>
+
+            <button
+                    type="button"
+                    (click)="clearOffersFilters()"
+                    class="cursor-pointer self-end rounded-2xl border border-gray-200 px-4 py-2.5 text-xs font-bold text-gray-600 transition-colors hover:bg-gray-50 lg:self-auto dark:border-zinc-700 dark:text-gray-300 dark:hover:bg-zinc-800">
+                Limpiar filtros
+            </button>
+        </div>
+
+        @if (isLoadingOffers()) {
+            <div class="rounded-2xl border border-dashed border-gray-200 p-8 text-center text-sm font-medium text-gray-500 dark:border-zinc-800">
+                Consultando ofertas publicadas en tienda...
+            </div>
+        } @else if (companyOffers().length === 0) {
+            <div class="rounded-2xl border border-dashed border-gray-200 p-10 text-center dark:border-zinc-800">
+                <mat-icon svgIcon="tag" class="mx-auto mb-3 h-10 w-10 text-gray-400"></mat-icon>
+                <div class="text-base font-bold text-gray-800 dark:text-gray-200">
+                    No hay ofertas registradas con los filtros actuales
+                </div>
+                <p class="mt-1 text-sm text-gray-500">
+                    Haz clic en "Publicar Lote en Oferta" para seleccionar cualquier lote activo y mostrarlo al cliente.
+                </p>
+            </div>
+        } @else {
+            <app-table-custom
+                    [dataSource]="offersDataSource()"
+                    [displayedColumns]="displayedColumnsOffers"
+                    [columnDefs]="columnDefsOffers" />
+        }
+
+        <app-paginator-custom
+                [totalRecords]="totalRecordsOffers()"
+                [pageSize]="pageSizeOffers()"
+                [pageIndex]="pageIndexOffers()"
+                [pageSizeOptions]="[10, 25, 50, 100]"
+                (pageChange)="handleOffersPageChange($event)"
+                (pageSizeChange)="handleOffersPageSizeChange($event)" />
+    </section>
+</div>

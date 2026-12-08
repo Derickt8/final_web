@@ -1,0 +1,43 @@
+<div class="p-6 bg-white dark:bg-zinc-900 rounded-3xl max-w-xs sm:max-w-sm w-full flex flex-col items-center text-center gap-5 relative overflow-hidden">
+  
+  <!-- Decorative background elements -->
+  <div class="absolute -right-10 -top-10 w-24 h-24 rounded-full bg-red-500/5 dark:bg-red-500/10 pointer-events-none"></div>
+  <div class="absolute -left-10 -bottom-10 w-24 h-24 rounded-full bg-slate-500/5 dark:bg-slate-500/10 pointer-events-none"></div>
+
+  <!-- Warning Icon Container with pulsing background animation -->
+  <div class="relative flex items-center justify-center w-16 h-16 rounded-full bg-red-50 dark:bg-red-950/30 text-red-600 dark:text-red-400 mt-2">
+    <!-- Pulsing outer ring -->
+    <div class="absolute inset-0 rounded-full bg-red-500/20 dark:bg-red-500/10 animate-ping opacity-75"></div>
+    <svg class="relative z-10 w-9 h-9 stroke-current" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M12 9v4M12 17h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+  </div>
+
+  <!-- Content -->
+  <div class="flex flex-col gap-2">
+    <h3 class="text-xl font-bold text-gray-900 dark:text-gray-100 leading-snug">
+      {{ data.title }}
+    </h3>
+    <p class="text-sm text-gray-500 dark:text-gray-400 px-1 leading-relaxed">
+      {{ data.message }}
+    </p>
+  </div>
+
+  <!-- Actions -->
+  <div class="flex items-center gap-3 w-full mt-2 z-10">
+    <button
+      type="button"
+      [mat-dialog-close]="false"
+      class="flex-1 px-5 py-3 rounded-2xl border border-gray-200 dark:border-zinc-800 text-sm font-semibold text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-zinc-800/50 active:scale-[0.98] transition-all duration-200 focus:outline-none"
+    >
+      Cancelar
+    </button>
+    <button
+      type="button"
+      [mat-dialog-close]="true"
+      class="flex-1 px-5 py-3 rounded-2xl bg-red-600 hover:bg-red-700 active:scale-[0.98] text-white text-sm font-semibold shadow-lg shadow-red-500/10 hover:shadow-red-500/25 transition-all duration-200 focus:outline-none"
+    >
+      Confirmar
+    </button>
+  </div>
+</div>
