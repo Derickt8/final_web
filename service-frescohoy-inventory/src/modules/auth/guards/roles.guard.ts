@@ -7,8 +7,8 @@ import {
 import { Reflector } from '@nestjs/core';
 import { Request } from 'express';
 import type { UserRole } from '../../../common/types/inventory.types';
-import { IS_PUBLIC_KEY } from '../strategies/public-strategy';
-import { ROLES_KEY } from '../strategies/roles.decorator';
+import { IS_PUBLIC_KEY } from '../decorators/public.decorator';
+import { ROLES_KEY } from '../decorators/roles.decorator';
 
 export type AuthenticatedJwtUser = {
   sub: string;

@@ -3,14 +3,14 @@ import { JwtService } from '@nestjs/jwt';
 import { InjectRepository } from '@nestjs/typeorm';
 import * as bcrypt from 'bcryptjs';
 import { Repository } from 'typeorm';
-import { UserSchema } from './schemas/user.schema';
+import { UserEntity } from './entities/user.entity';
 import { SignInDto } from './dto/signin.dto';
 
 @Injectable()
 export class AuthService {
   constructor(
-    @InjectRepository(UserSchema)
-    private readonly userRepository: Repository<UserSchema>,
+    @InjectRepository(UserEntity)
+    private readonly userRepository: Repository<UserEntity>,
     private readonly jwtService: JwtService,
   ) {}
 

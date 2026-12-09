@@ -10,9 +10,9 @@ import {
   PrimaryGeneratedColumn,
   UpdateDateColumn,
 } from 'typeorm';
-import { InventoryLotSchema } from '../../inventory/inventory-lots/schemas/inventory-lot.schema';
-import { ProductSchema } from '../../inventory/products/schemas/product.schema';
-import { UserSchema } from './user.schema';
+import { InventoryLotEntity } from '../../inventory/inventory-lots/entities/inventory-lot.entity';
+import { ProductEntity } from '../../inventory/products/entities/product.entity';
+import { UserEntity } from './user.entity';
 
 @Entity({
   name: 'company',
@@ -31,7 +31,7 @@ import { UserSchema } from './user.schema';
   'inventory_ck_company_pickup_end_len',
   `char_length("defaultPickupEnd") = 5`,
 )
-export class CompanySchema {
+export class CompanyEntity {
   @PrimaryGeneratedColumn('uuid', { name: 'id' })
   id: string;
 
@@ -73,14 +73,14 @@ export class CompanySchema {
   })
   isActive: boolean;
 
-  @OneToMany(() => UserSchema, (user) => user.company)
-  users: UserSchema[];
+  @OneToMany(() => UserEntity, (user) => user.company)
+  users: UserEntity[];
 
-  @OneToMany(() => ProductSchema, (product) => product.company)
-  products: ProductSchema[];
+  @OneToMany(() => ProductEntity, (product) => product.company)
+  products: ProductEntity[];
 
-  @OneToMany(() => InventoryLotSchema, (lot) => lot.company)
-  lots: InventoryLotSchema[];
+  @OneToMany(() => InventoryLotEntity, (lot) => lot.company)
+  lots: InventoryLotEntity[];
 
   @CreateDateColumn({
     name: 'createdAt',

@@ -1,6 +1,6 @@
 import { Body, Controller, HttpCode, HttpStatus, Post } from '@nestjs/common';
 import { ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
-import { Public } from './strategies/public-strategy';
+import { Public } from './decorators/public.decorator';
 import { AuthService } from './auth.service';
 import { SignInDto } from './dto/signin.dto';
 

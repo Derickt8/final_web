@@ -6,7 +6,7 @@ import {
 import { InjectRepository } from '@nestjs/typeorm';
 import { Not, Repository } from 'typeorm';
 import { PaginationDto } from '../../../common/dto/pagination.dto';
-import { CategorySchema } from './schemas/category.schema';
+import { CategoryEntity } from './entities/category.entity';
 import { applyWhitelistedWhere } from '../../../common/validators/query-filter.helper';
 import { ChangeCategoryStatusDto } from './dto/change-category-status.dto';
 import { CreateCategoryDto } from './dto/create-category.dto';
@@ -22,14 +22,14 @@ export type CategorySummaryItemDto = {
 @Injectable()
 export class CategoriesService {
   constructor(
-    @InjectRepository(CategorySchema)
-    private readonly categoryRepository: Repository<CategorySchema>,
+    @InjectRepository(CategoryEntity)
+    private readonly categoryRepository: Repository<CategoryEntity>,
   ) {}
 
   async create(
     idCompany: string,
     dto: CreateCategoryDto,
-  ): Promise<CategorySchema> {
+  ): Promise<CategoryEntity> {
     const code = dto.code.trim().toUpperCase();
     const existing = await this.categoryRepository.findOne({
       where: { idCompany, code },
@@ -134,7 +134,7 @@ export class CategoriesService {
     ];
   }
 
-  async findOne(idCompany: string, id: string): Promise<CategorySchema> {
+  async findOne(idCompany: string, id: string): Promise<CategoryEntity> {
     const entity = await this.categoryRepository.findOne({
       where: { id, idCompany },
     });
@@ -148,7 +148,7 @@ export class CategoriesService {
     idCompany: string,
     id: string,
     dto: UpdateCategoryDto,
-  ): Promise<CategorySchema> {
+  ): Promise<CategoryEntity> {
     const current = await this.findOne(idCompany, id);
     const code = dto.code?.trim().toUpperCase() ?? current.code;
 
@@ -177,7 +177,7 @@ export class CategoriesService {
     idCompany: string,
     id: string,
     dto: ChangeCategoryStatusDto,
-  ): Promise<CategorySchema> {
+  ): Promise<CategoryEntity> {
     const current = await this.findOne(idCompany, id);
     current.isActive = dto.isActive;
     return this.categoryRepository.save(current);

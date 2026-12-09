@@ -11,8 +11,8 @@ import {
 } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import type { AuthenticatedRequest } from '../../auth/guards/roles.guard';
-import { Roles } from '../../auth/strategies/roles.decorator';
-import { CategorySchema } from './schemas/category.schema';
+import { Roles } from '../../auth/decorators/roles.decorator';
+import { CategoryEntity } from './entities/category.entity';
 import { PaginationDto } from '../../../common/dto/pagination.dto';
 import {
   CategoriesService,
@@ -34,7 +34,7 @@ export class CategoriesController {
   create(
     @Body() dto: CreateCategoryDto,
     @Req() req: AuthenticatedRequest,
-  ): Promise<CategorySchema> {
+  ): Promise<CategoryEntity> {
     return this.categoriesService.create(req.user.idCompany!, dto);
   }
 
@@ -60,7 +60,7 @@ export class CategoriesController {
   findOne(
     @Param('id', ParseUUIDPipe) id: string,
     @Req() req: AuthenticatedRequest,
-  ): Promise<CategorySchema> {
+  ): Promise<CategoryEntity> {
     return this.categoriesService.findOne(req.user.idCompany!, id);
   }
 
@@ -70,7 +70,7 @@ export class CategoriesController {
     @Param('id', ParseUUIDPipe) id: string,
     @Body() dto: UpdateCategoryDto,
     @Req() req: AuthenticatedRequest,
-  ): Promise<CategorySchema> {
+  ): Promise<CategoryEntity> {
     return this.categoriesService.update(req.user.idCompany!, id, dto);
   }
 
@@ -80,7 +80,7 @@ export class CategoriesController {
     @Param('id', ParseUUIDPipe) id: string,
     @Body() dto: ChangeCategoryStatusDto,
     @Req() req: AuthenticatedRequest,
-  ): Promise<CategorySchema> {
+  ): Promise<CategoryEntity> {
     return this.categoriesService.changeStatus(req.user.idCompany!, id, dto);
   }
 }

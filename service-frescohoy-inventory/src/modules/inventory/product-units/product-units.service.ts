@@ -7,9 +7,9 @@ import {
 import { InjectRepository } from '@nestjs/typeorm';
 import { EntityManager, Not, Repository } from 'typeorm';
 import { PaginationDto } from '../../../common/dto/pagination.dto';
-import { ProductSchema } from '../products/schemas/product.schema';
-import { ProductUnitSchema } from './schemas/product-unit.schema';
-import { UnitSchema } from '../../administration/unit/schemas/unit.schema';
+import { ProductEntity } from '../products/entities/product.entity';
+import { ProductUnitEntity } from './entities/product-unit.entity';
+import { UnitEntity } from '../../administration/unit/entities/unit.entity';
 import { applyWhitelistedWhere } from '../../../common/validators/query-filter.helper';
 import { ChangeProductUnitStatusDto } from './dto/change-product-unit-status.dto';
 import { CreateProductUnitDto } from './dto/create-product-unit.dto';
@@ -25,19 +25,19 @@ export type ProductUnitSummaryItemDto = {
 @Injectable()
 export class ProductUnitsService {
   constructor(
-    @InjectRepository(ProductUnitSchema)
-    private readonly productUnitRepository: Repository<ProductUnitSchema>,
+    @InjectRepository(ProductUnitEntity)
+    private readonly productUnitRepository: Repository<ProductUnitEntity>,
   ) {}
 
   async create(
     idCompany: string,
     dto: CreateProductUnitDto,
-  ): Promise<ProductUnitSchema> {
+  ): Promise<ProductUnitEntity> {
     return this.productUnitRepository.manager.transaction(
-      async (manager: EntityManager): Promise<ProductUnitSchema> => {
-        const productUnitRepo = manager.getRepository(ProductUnitSchema);
-        const productRepo = manager.getRepository(ProductSchema);
-        const unitRepo = manager.getRepository(UnitSchema);
+      async (manager: EntityManager): Promise<ProductUnitEntity> => {
+        const productUnitRepo = manager.getRepository(ProductUnitEntity);
+        const productRepo = manager.getRepository(ProductEntity);
+        const unitRepo = manager.getRepository(UnitEntity);
 
         const product = await productRepo.findOne({
           where: { id: dto.idProduct, idCompany },
@@ -238,7 +238,7 @@ export class ProductUnitsService {
   async findByProduct(
     idCompany: string,
     idProduct: string,
-  ): Promise<ProductUnitSchema[]> {
+  ): Promise<ProductUnitEntity[]> {
     return this.productUnitRepository.find({
       where: { idCompany, idProduct, isActive: true },
       relations: { unit: true },
@@ -246,7 +246,7 @@ export class ProductUnitsService {
     });
   }
 
-  async findOne(idCompany: string, id: string): Promise<ProductUnitSchema> {
+  async findOne(idCompany: string, id: string): Promise<ProductUnitEntity> {
     return this.findOneWithRepo(this.productUnitRepository, idCompany, id);
   }
 
@@ -254,12 +254,12 @@ export class ProductUnitsService {
     idCompany: string,
     id: string,
     dto: UpdateProductUnitDto,
-  ): Promise<ProductUnitSchema> {
+  ): Promise<ProductUnitEntity> {
     return this.productUnitRepository.manager.transaction(
-      async (manager: EntityManager): Promise<ProductUnitSchema> => {
-        const productUnitRepo = manager.getRepository(ProductUnitSchema);
-        const unitRepo = manager.getRepository(UnitSchema);
-        const productRepo = manager.getRepository(ProductSchema);
+      async (manager: EntityManager): Promise<ProductUnitEntity> => {
+        const productUnitRepo = manager.getRepository(ProductUnitEntity);
+        const unitRepo = manager.getRepository(UnitEntity);
+        const productRepo = manager.getRepository(ProductEntity);
 
         const current = await this.findOneWithRepo(
           productUnitRepo,
@@ -387,15 +387,15 @@ export class ProductUnitsService {
     idCompany: string,
     id: string,
     dto: ChangeProductUnitStatusDto,
-  ): Promise<ProductUnitSchema> {
+  ): Promise<ProductUnitEntity> {
     return this.update(idCompany, id, { isActive: dto.isActive });
   }
 
   private async findOneWithRepo(
-    repo: Repository<ProductUnitSchema>,
+    repo: Repository<ProductUnitEntity>,
     idCompany: string,
     id: string,
-  ): Promise<ProductUnitSchema> {
+  ): Promise<ProductUnitEntity> {
     const entity = await repo.findOne({
       where: { id, idCompany },
       relations: { product: true, unit: true },

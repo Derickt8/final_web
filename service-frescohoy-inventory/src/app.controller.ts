@@ -1,6 +1,6 @@
 import { Controller, Get } from '@nestjs/common';
 import { ApiOperation, ApiTags } from '@nestjs/swagger';
-import { Public } from './modules/auth/strategies/public-strategy';
+import { Public } from './modules/auth/decorators/public.decorator';
 
 @ApiTags('Health')
 @Controller('api/v1')

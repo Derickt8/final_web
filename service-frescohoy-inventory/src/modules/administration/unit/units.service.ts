@@ -6,7 +6,7 @@ import {
 import { InjectRepository } from '@nestjs/typeorm';
 import { Not, Repository } from 'typeorm';
 import { PaginationDto } from '../../../common/dto/pagination.dto';
-import { UnitSchema } from './schemas/unit.schema';
+import { UnitEntity } from './entities/unit.entity';
 import { applyWhitelistedWhere } from '../../../common/validators/query-filter.helper';
 import { ChangeUnitStatusDto } from './dto/change-unit-status.dto';
 import { CreateUnitDto } from './dto/create-unit.dto';
@@ -22,11 +22,11 @@ export type UnitSummaryItemDto = {
 @Injectable()
 export class UnitsService {
   constructor(
-    @InjectRepository(UnitSchema)
-    private readonly unitRepository: Repository<UnitSchema>,
+    @InjectRepository(UnitEntity)
+    private readonly unitRepository: Repository<UnitEntity>,
   ) {}
 
-  async create(dto: CreateUnitDto): Promise<UnitSchema> {
+  async create(dto: CreateUnitDto): Promise<UnitEntity> {
     const code = dto.code.trim().toUpperCase();
     const symbol = dto.symbol.trim().toUpperCase();
 
@@ -138,7 +138,7 @@ export class UnitsService {
     ];
   }
 
-  async findOne(id: string): Promise<UnitSchema> {
+  async findOne(id: string): Promise<UnitEntity> {
     const entity = await this.unitRepository.findOne({ where: { id } });
     if (!entity) {
       throw new NotFoundException(`No se encontró la presentación ${id}.`);
@@ -146,7 +146,7 @@ export class UnitsService {
     return entity;
   }
 
-  async update(id: string, dto: UpdateUnitDto): Promise<UnitSchema> {
+  async update(id: string, dto: UpdateUnitDto): Promise<UnitEntity> {
     const current = await this.findOne(id);
     const code = dto.code?.trim().toUpperCase() ?? current.code;
     const symbol = dto.symbol?.trim().toUpperCase() ?? current.symbol;
@@ -182,7 +182,7 @@ export class UnitsService {
   async changeStatus(
     id: string,
     dto: ChangeUnitStatusDto,
-  ): Promise<UnitSchema> {
+  ): Promise<UnitEntity> {
     const current = await this.findOne(id);
     current.isActive = dto.isActive;
     return this.unitRepository.save(current);

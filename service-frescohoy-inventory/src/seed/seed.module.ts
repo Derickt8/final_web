@@ -1,12 +1,10 @@
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
-import { CompanySchema } from '../modules/auth/schemas/company.schema';
-import { SeedController } from './seed.controller';
+import { CompanyEntity } from '../modules/auth/entities/company.entity';
 import { SeedService } from './seed.service';
 
 @Module({
-  imports: [TypeOrmModule.forFeature([CompanySchema])],
-  controllers: [SeedController],
+  imports: [TypeOrmModule.forFeature([CompanyEntity])],
   providers: [SeedService],
   exports: [SeedService],
 })

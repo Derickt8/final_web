@@ -9,7 +9,7 @@ import { JwtService } from '@nestjs/jwt';
 import { Request } from 'express';
 import { Reflector } from '@nestjs/core';
 import { ConfigService } from '@nestjs/config';
-import { IS_PUBLIC_KEY } from '../strategies/public-strategy';
+import { IS_PUBLIC_KEY } from '../decorators/public.decorator';
 import { IEnvironment } from '../../../common/interfaces/environment.interface';
 
 @Injectable()

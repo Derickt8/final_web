@@ -1,19 +1,19 @@
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
-import { CategorySchema } from '../categories/schemas/category.schema';
-import { ProductSchema } from './schemas/product.schema';
-import { ProductUnitSchema } from '../product-units/schemas/product-unit.schema';
-import { UnitSchema } from '../../administration/unit/schemas/unit.schema';
+import { CategoryEntity } from '../categories/entities/category.entity';
+import { ProductEntity } from './entities/product.entity';
+import { ProductUnitEntity } from '../product-units/entities/product-unit.entity';
+import { UnitEntity } from '../../administration/unit/entities/unit.entity';
 import { ProductsController } from './products.controller';
 import { ProductsService } from './products.service';
 
 @Module({
   imports: [
     TypeOrmModule.forFeature([
-      ProductSchema,
-      CategorySchema,
-      UnitSchema,
-      ProductUnitSchema,
+      ProductEntity,
+      CategoryEntity,
+      UnitEntity,
+      ProductUnitEntity,
     ]),
   ],
   controllers: [ProductsController],

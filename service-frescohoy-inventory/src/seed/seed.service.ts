@@ -3,15 +3,15 @@ import { InjectRepository } from '@nestjs/typeorm';
 import * as bcrypt from 'bcryptjs';
 import { randomUUID } from 'crypto';
 import { DeepPartial, EntityManager, Repository } from 'typeorm';
-import { CategorySchema } from '../modules/inventory/categories/schemas/category.schema';
-import { CompanySchema } from '../modules/auth/schemas/company.schema';
-import { InventoryLotSchema } from '../modules/inventory/inventory-lots/schemas/inventory-lot.schema';
-import { InventoryMovementSchema } from '../modules/inventory/inventory-movements/schemas/inventory-movement.schema';
-import { LiquidationOfferSchema } from '../modules/inventory/core-inventory/schemas/liquidation-offer.schema';
-import { ProductSchema } from '../modules/inventory/products/schemas/product.schema';
-import { ProductUnitSchema } from '../modules/inventory/product-units/schemas/product-unit.schema';
-import { UnitSchema } from '../modules/administration/unit/schemas/unit.schema';
-import { UserSchema } from '../modules/auth/schemas/user.schema';
+import { CategoryEntity } from '../modules/inventory/categories/entities/category.entity';
+import { CompanyEntity } from '../modules/auth/entities/company.entity';
+import { InventoryLotEntity } from '../modules/inventory/inventory-lots/entities/inventory-lot.entity';
+import { InventoryMovementEntity } from '../modules/inventory/inventory-movements/entities/inventory-movement.entity';
+import { LiquidationOfferEntity } from '../modules/inventory/core-inventory/entities/liquidation-offer.entity';
+import { ProductEntity } from '../modules/inventory/products/entities/product.entity';
+import { ProductUnitEntity } from '../modules/inventory/product-units/entities/product-unit.entity';
+import { UnitEntity } from '../modules/administration/unit/entities/unit.entity';
+import { UserEntity } from '../modules/auth/entities/user.entity';
 
 @Injectable()
 export class SeedService {
@@ -23,8 +23,8 @@ export class SeedService {
   private readonly customer1Id = '91762119-c2d8-4ada-bdca-46f3c8f30f99';
 
   constructor(
-    @InjectRepository(CompanySchema)
-    private readonly companyRepository: Repository<CompanySchema>,
+    @InjectRepository(CompanyEntity)
+    private readonly companyRepository: Repository<CompanyEntity>,
   ) {}
 
   async run(reset = false): Promise<{
@@ -40,15 +40,15 @@ export class SeedService {
   }> {
     return this.companyRepository.manager.transaction(
       async (manager: EntityManager) => {
-        const companyRepo = manager.getRepository(CompanySchema);
-        const categoryRepo = manager.getRepository(CategorySchema);
-        const unitRepo = manager.getRepository(UnitSchema);
-        const userRepo = manager.getRepository(UserSchema);
-        const productRepo = manager.getRepository(ProductSchema);
-        const productUnitRepo = manager.getRepository(ProductUnitSchema);
-        const lotRepo = manager.getRepository(InventoryLotSchema);
-        const movementRepo = manager.getRepository(InventoryMovementSchema);
-        const offerRepo = manager.getRepository(LiquidationOfferSchema);
+        const companyRepo = manager.getRepository(CompanyEntity);
+        const categoryRepo = manager.getRepository(CategoryEntity);
+        const unitRepo = manager.getRepository(UnitEntity);
+        const userRepo = manager.getRepository(UserEntity);
+        const productRepo = manager.getRepository(ProductEntity);
+        const productUnitRepo = manager.getRepository(ProductUnitEntity);
+        const lotRepo = manager.getRepository(InventoryLotEntity);
+        const movementRepo = manager.getRepository(InventoryMovementEntity);
+        const offerRepo = manager.getRepository(LiquidationOfferEntity);
 
         const seedCatalogDataIfNeeded = async () => {
           if ((await categoryRepo.count()) === 0) {
@@ -86,7 +86,7 @@ export class SeedService {
                     'Pan artesanal, masa madre y bollería recién horneada.',
                   isActive: true,
                 },
-              ] as DeepPartial<CategorySchema>[]),
+              ] as DeepPartial<CategoryEntity>[]),
             );
           }
 
@@ -121,7 +121,7 @@ export class SeedService {
                   allowsDecimals: false,
                   isActive: true,
                 },
-              ] as DeepPartial<UnitSchema>[]),
+              ] as DeepPartial<UnitEntity>[]),
             );
           }
           if ((await productUnitRepo.count()) === 0) {
@@ -130,7 +130,7 @@ export class SeedService {
             const unitByCode = new Map(allUnits.map((u) => [u.code, u]));
             const fallbackUnit = unitByCode.get('UND') ?? allUnits[0];
             if (fallbackUnit && allProducts.length > 0) {
-              const unitRows: DeepPartial<ProductUnitSchema>[] = [];
+              const unitRows: DeepPartial<ProductUnitEntity>[] = [];
               for (const prod of allProducts) {
                 const matched =
                   unitByCode.get(prod.unitMeasure.toUpperCase()) ??
@@ -221,7 +221,7 @@ export class SeedService {
               defaultPickupEnd: '21:30',
               isActive: true,
             },
-          ] as DeepPartial<CompanySchema>[]),
+          ] as DeepPartial<CompanyEntity>[]),
         );
 
         const adminHash = await bcrypt.hash('Admin1234*', 10);
@@ -262,7 +262,7 @@ export class SeedService {
               role: 'CUSTOMER',
               isActive: true,
             },
-          ] as DeepPartial<UserSchema>[]),
+          ] as DeepPartial<UserEntity>[]),
         );
 
         await seedCatalogDataIfNeeded();
@@ -378,7 +378,7 @@ export class SeedService {
               isPerishable: true,
               isActive: true,
             },
-          ] as DeepPartial<ProductSchema>[]),
+          ] as DeepPartial<ProductEntity>[]),
         );
 
         const prodByCode = new Map(products.map((p) => [p.code, p]));
@@ -499,7 +499,7 @@ export class SeedService {
               expirationDate: addDaysIso(1),
               isBlocked: false,
             },
-          ] as DeepPartial<InventoryLotSchema>[]),
+          ] as DeepPartial<InventoryLotEntity>[]),
         );
 
         const lotByCode = new Map(lots.map((l) => [l.lotCode, l]));
@@ -715,7 +715,7 @@ export class SeedService {
               notes: 'Rescate FrescoHoy San Juan (-60%)',
               movementDate: daysAgoDate(1),
             },
-          ] as DeepPartial<InventoryMovementSchema>[]),
+          ] as DeepPartial<InventoryMovementEntity>[]),
         );
 
         const buildWindow = (startH: number, endH: number) => {
@@ -786,7 +786,7 @@ export class SeedService {
               isScheduleCustomized: false,
               isActive: true,
             },
-          ] as DeepPartial<LiquidationOfferSchema>[]),
+          ] as DeepPartial<LiquidationOfferEntity>[]),
         );
 
         await seedCatalogDataIfNeeded();

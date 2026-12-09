@@ -8,18 +8,17 @@ import {
 import { InjectRepository } from '@nestjs/typeorm';
 import BigNumber from 'bignumber.js';
 import { randomUUID } from 'crypto';
-import { I18nService } from 'nestjs-i18n';
 import { EntityManager, In, Repository } from 'typeorm';
 import { PaginationDto } from '../../../common/dto/pagination.dto';
 import type {
   MovementType,
   UrgencySemaphore,
 } from '../../../common/types/inventory.types';
-import { CompanySchema } from '../../auth/schemas/company.schema';
-import { InventoryLotSchema } from '../inventory-lots/schemas/inventory-lot.schema';
-import { InventoryMovementSchema } from '../inventory-movements/schemas/inventory-movement.schema';
-import { LiquidationOfferSchema } from './schemas/liquidation-offer.schema';
-import { ProductUnitSchema } from '../product-units/schemas/product-unit.schema';
+import { CompanyEntity } from '../../auth/entities/company.entity';
+import { InventoryLotEntity } from '../inventory-lots/entities/inventory-lot.entity';
+import { InventoryMovementEntity } from '../inventory-movements/entities/inventory-movement.entity';
+import { LiquidationOfferEntity } from './entities/liquidation-offer.entity';
+import { ProductUnitEntity } from '../product-units/entities/product-unit.entity';
 import { applyWhitelistedWhere } from '../../../common/validators/query-filter.helper';
 import { DispatchFirstExpiringDto } from './dto/dispatch-first-expiring.dto';
 import { MonitorQueryDto } from './dto/filter-monitor.dto';
@@ -95,13 +94,12 @@ export class CoreInventoryService {
   private readonly logger = new Logger(CoreInventoryService.name);
 
   constructor(
-    @InjectRepository(InventoryLotSchema)
-    private readonly lotRepository: Repository<InventoryLotSchema>,
-    @InjectRepository(InventoryMovementSchema)
-    private readonly movementRepository: Repository<InventoryMovementSchema>,
-    @InjectRepository(LiquidationOfferSchema)
-    private readonly offerRepository: Repository<LiquidationOfferSchema>,
-    private readonly i18n: I18nService,
+    @InjectRepository(InventoryLotEntity)
+    private readonly lotRepository: Repository<InventoryLotEntity>,
+    @InjectRepository(InventoryMovementEntity)
+    private readonly movementRepository: Repository<InventoryMovementEntity>,
+    @InjectRepository(LiquidationOfferEntity)
+    private readonly offerRepository: Repository<LiquidationOfferEntity>,
   ) {}
 
   async auditExpiringStock(
@@ -114,10 +112,10 @@ export class CoreInventoryService {
 
     return this.lotRepository.manager.transaction(
       async (manager: EntityManager): Promise<AuditResultDto> => {
-        const lotRepo = manager.getRepository(InventoryLotSchema);
-        const movementRepo = manager.getRepository(InventoryMovementSchema);
-        const offerRepo = manager.getRepository(LiquidationOfferSchema);
-        const companyRepo = manager.getRepository(CompanySchema);
+        const lotRepo = manager.getRepository(InventoryLotEntity);
+        const movementRepo = manager.getRepository(InventoryMovementEntity);
+        const offerRepo = manager.getRepository(LiquidationOfferEntity);
+        const companyRepo = manager.getRepository(CompanyEntity);
 
         const company = await companyRepo.findOne({ where: { id: idCompany } });
 
@@ -250,7 +248,7 @@ export class CoreInventoryService {
               company?.defaultPickupEnd,
             );
 
-            let offerToSave: LiquidationOfferSchema;
+            let offerToSave: LiquidationOfferEntity;
             if (!existingOffer) {
               offerToSave = offerRepo.create({
                 idCompany,
@@ -333,10 +331,10 @@ export class CoreInventoryService {
 
     return this.lotRepository.manager.transaction(
       async (manager: EntityManager): Promise<DispatchResultDto> => {
-        const lotRepo = manager.getRepository(InventoryLotSchema);
-        const movementRepo = manager.getRepository(InventoryMovementSchema);
-        const offerRepo = manager.getRepository(LiquidationOfferSchema);
-        const productUnitRepo = manager.getRepository(ProductUnitSchema);
+        const lotRepo = manager.getRepository(InventoryLotEntity);
+        const movementRepo = manager.getRepository(InventoryMovementEntity);
+        const offerRepo = manager.getRepository(LiquidationOfferEntity);
+        const productUnitRepo = manager.getRepository(ProductUnitEntity);
 
         let requestedQuantity = rawRequestedQuantity;
         let presentationSuffix = '';
@@ -394,12 +392,7 @@ export class CoreInventoryService {
 
         if (totalAvailable < requestedQuantity) {
           throw new BadRequestException(
-            this.i18n.translate('translate.insufficient_fefo_stock', {
-              args: {
-                available: String(totalAvailable),
-                required: String(requestedQuantity),
-              },
-            }),
+            `Stock vigente insuficiente para el producto. Disponible: ${totalAvailable}, Solicitado: ${requestedQuantity}.`,
           );
         }
 
@@ -538,9 +531,9 @@ export class CoreInventoryService {
 
     return this.offerRepository.manager.transaction(
       async (manager: EntityManager): Promise<DispatchResultDto> => {
-        const offerRepo = manager.getRepository(LiquidationOfferSchema);
-        const lotRepo = manager.getRepository(InventoryLotSchema);
-        const movementRepo = manager.getRepository(InventoryMovementSchema);
+        const offerRepo = manager.getRepository(LiquidationOfferEntity);
+        const lotRepo = manager.getRepository(InventoryLotEntity);
+        const movementRepo = manager.getRepository(InventoryMovementEntity);
 
         const offer = await offerRepo
           .createQueryBuilder('offer')
@@ -553,9 +546,7 @@ export class CoreInventoryService {
 
         if (!offer || !offer.lot) {
           throw new NotFoundException(
-            this.i18n.translate('translate.offer_not_found', {
-              args: { id: idOffer },
-            }),
+            `No se encontró la oferta de liquidación con ID ${idOffer}.`,
           );
         }
 
@@ -567,18 +558,13 @@ export class CoreInventoryService {
           lot.currentStock <= 0
         ) {
           throw new BadRequestException(
-            this.i18n.translate('translate.offer_not_available'),
+            'La oferta de liquidación no está activa o el lote ya venció.',
           );
         }
 
         if (requestedQty > lot.currentStock) {
           throw new BadRequestException(
-            this.i18n.translate('translate.offer_insufficient_stock', {
-              args: {
-                available: String(lot.currentStock),
-                required: String(requestedQty),
-              },
-            }),
+            `Stock insuficiente en esta oferta. Disponible en oferta: ${lot.currentStock}, Solicitado: ${requestedQty}.`,
           );
         }
 
@@ -665,25 +651,23 @@ export class CoreInventoryService {
     idCompany: string,
     idOffer: string,
     dto: UpdatePickupWindowDto,
-  ): Promise<LiquidationOfferSchema> {
+  ): Promise<LiquidationOfferEntity> {
     const offer = await this.offerRepository.findOne({
       where: { id: idOffer },
     });
     if (!offer) {
       throw new NotFoundException(
-        this.i18n.translate('translate.offer_not_found', {
-          args: { id: idOffer },
-        }),
+        `No se encontró la oferta de liquidación con ID ${idOffer}.`,
       );
     }
     if (offer.idCompany !== idCompany) {
       throw new ForbiddenException(
-        this.i18n.translate('translate.forbidden_company_access'),
+        'No tiene permisos sobre los recursos de otra empresa.',
       );
     }
     if (!offer.isActive) {
       throw new BadRequestException(
-        this.i18n.translate('translate.offer_not_available'),
+        'La oferta de liquidación no está activa o el lote ya venció.',
       );
     }
 
@@ -695,7 +679,7 @@ export class CoreInventoryService {
       endTime <= startTime
     ) {
       throw new BadRequestException(
-        this.i18n.translate('translate.invalid_pickup_window'),
+        'La hora de fin de retiro debe ser posterior a la hora de inicio.',
       );
     }
 
@@ -1017,14 +1001,14 @@ export class CoreInventoryService {
   async publishCompanyOffer(
     idCompany: string,
     dto: PublishOfferDto,
-  ): Promise<LiquidationOfferSchema> {
+  ): Promise<LiquidationOfferEntity> {
     const todayIso = this.toIsoDate(new Date());
 
     return this.offerRepository.manager.transaction(
-      async (manager: EntityManager): Promise<LiquidationOfferSchema> => {
-        const lotRepo = manager.getRepository(InventoryLotSchema);
-        const offerRepo = manager.getRepository(LiquidationOfferSchema);
-        const companyRepo = manager.getRepository(CompanySchema);
+      async (manager: EntityManager): Promise<LiquidationOfferEntity> => {
+        const lotRepo = manager.getRepository(InventoryLotEntity);
+        const offerRepo = manager.getRepository(LiquidationOfferEntity);
+        const companyRepo = manager.getRepository(CompanyEntity);
 
         const lot = await lotRepo
           .createQueryBuilder('lot')
@@ -1035,9 +1019,7 @@ export class CoreInventoryService {
           .getOne();
         if (!lot) {
           throw new NotFoundException(
-            this.i18n.translate('translate.lot_not_found', {
-              args: { id: dto.idLot },
-            }),
+            `No se encontró el lote con ID ${dto.idLot}.`,
           );
         }
         if (lot.isBlocked || lot.currentStock <= 0) {
@@ -1076,7 +1058,7 @@ export class CoreInventoryService {
             pickupEndTime <= pickupStartTime
           ) {
             throw new BadRequestException(
-              this.i18n.translate('translate.invalid_pickup_window'),
+              'La hora de fin de retiro debe ser posterior a la hora de inicio.',
             );
           }
           isScheduleCustomized = true;
@@ -1094,7 +1076,7 @@ export class CoreInventoryService {
           where: { idLot: lot.id },
         });
 
-        let saved: LiquidationOfferSchema;
+        let saved: LiquidationOfferEntity;
         if (existingOffer) {
           existingOffer.discountPercentage = discountPercentage;
           existingOffer.offerPrice = offerPrice.toFixed(2);
@@ -1131,7 +1113,7 @@ export class CoreInventoryService {
     idCompany: string,
     idOffer: string,
     isActive: boolean,
-  ): Promise<LiquidationOfferSchema> {
+  ): Promise<LiquidationOfferEntity> {
     const todayIso = this.toIsoDate(new Date());
     const offer = await this.offerRepository.findOne({
       where: { id: idOffer },
@@ -1139,14 +1121,12 @@ export class CoreInventoryService {
     });
     if (!offer) {
       throw new NotFoundException(
-        this.i18n.translate('translate.offer_not_found', {
-          args: { id: idOffer },
-        }),
+        `No se encontró la oferta de liquidación con ID ${idOffer}.`,
       );
     }
     if (offer.idCompany !== idCompany) {
       throw new ForbiddenException(
-        this.i18n.translate('translate.forbidden_company_access'),
+        'No tiene permisos sobre los recursos de otra empresa.',
       );
     }
     if (isActive) {
@@ -1306,7 +1286,7 @@ export class CoreInventoryService {
     fifteenDaysAgo.setUTCDate(fifteenDaysAgo.getUTCDate() - windowDays);
 
     const rows = await manager
-      .getRepository(InventoryMovementSchema)
+      .getRepository(InventoryMovementEntity)
       .createQueryBuilder('movement')
       .innerJoin('movement.lot', 'lot')
       .select('lot.idProduct', 'idProduct')
@@ -1339,10 +1319,10 @@ export class CoreInventoryService {
   }
 
   private async loadOffersByLotIds(
-    offerRepo: Repository<LiquidationOfferSchema>,
+    offerRepo: Repository<LiquidationOfferEntity>,
     lotIds: string[],
-  ): Promise<Map<string, LiquidationOfferSchema>> {
-    const offerMap = new Map<string, LiquidationOfferSchema>();
+  ): Promise<Map<string, LiquidationOfferEntity>> {
+    const offerMap = new Map<string, LiquidationOfferEntity>();
     if (lotIds.length === 0) {
       return offerMap;
     }

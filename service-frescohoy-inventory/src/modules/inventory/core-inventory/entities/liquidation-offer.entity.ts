@@ -13,8 +13,8 @@ import {
   UpdateDateColumn,
 } from 'typeorm';
 import BigNumber from 'bignumber.js';
-import { CompanySchema } from '../../../auth/schemas/company.schema';
-import { InventoryLotSchema } from '../../inventory-lots/schemas/inventory-lot.schema';
+import { CompanyEntity } from '../../../auth/entities/company.entity';
+import { InventoryLotEntity } from '../../inventory-lots/entities/inventory-lot.entity';
 
 @Entity({
   name: 'liquidation_offer',
@@ -33,14 +33,14 @@ import { InventoryLotSchema } from '../../inventory-lots/schemas/inventory-lot.s
   'inventory_ck_offer_pickup_window',
   `"pickupEndTime" > "pickupStartTime"`,
 )
-export class LiquidationOfferSchema {
+export class LiquidationOfferEntity {
   @PrimaryGeneratedColumn('uuid', { name: 'id' })
   id: string;
 
   @Column({ name: 'idCompany', type: 'uuid', nullable: false })
   idCompany: string;
 
-  @ManyToOne(() => CompanySchema, {
+  @ManyToOne(() => CompanyEntity, {
     nullable: false,
     onDelete: 'RESTRICT',
     onUpdate: 'CASCADE',
@@ -50,12 +50,12 @@ export class LiquidationOfferSchema {
     referencedColumnName: 'id',
     foreignKeyConstraintName: 'inventory_fk_offer_company',
   })
-  company: CompanySchema;
+  company: CompanyEntity;
 
   @Column({ name: 'idLot', type: 'uuid', nullable: false })
   idLot: string;
 
-  @OneToOne(() => InventoryLotSchema, (lot) => lot.liquidationOffer, {
+  @OneToOne(() => InventoryLotEntity, (lot) => lot.liquidationOffer, {
     nullable: false,
     onDelete: 'CASCADE',
     onUpdate: 'CASCADE',
@@ -65,7 +65,7 @@ export class LiquidationOfferSchema {
     referencedColumnName: 'id',
     foreignKeyConstraintName: 'inventory_fk_offer_lot',
   })
-  lot: InventoryLotSchema;
+  lot: InventoryLotEntity;
 
   @Column({ name: 'discountPercentage', type: 'integer', nullable: false })
   discountPercentage: number;

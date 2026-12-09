@@ -11,8 +11,8 @@ import {
 } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import type { AuthenticatedRequest } from '../../auth/guards/roles.guard';
-import { Roles } from '../../auth/strategies/roles.decorator';
-import { InventoryLotSchema } from './schemas/inventory-lot.schema';
+import { Roles } from '../../auth/decorators/roles.decorator';
+import { InventoryLotEntity } from './entities/inventory-lot.entity';
 import { PaginationDto } from '../../../common/dto/pagination.dto';
 import { CreateInventoryLotDto } from './dto/create-inventory-lot.dto';
 import { UpdateInventoryLotDto } from './dto/update-inventory-lot.dto';
@@ -33,7 +33,7 @@ export class InventoryLotsController {
   create(
     @Body() dto: CreateInventoryLotDto,
     @Req() req: AuthenticatedRequest,
-  ): Promise<InventoryLotSchema> {
+  ): Promise<InventoryLotEntity> {
     return this.inventoryLotsService.create(
       req.user.idCompany!,
       req.user.sub,
@@ -58,7 +58,7 @@ export class InventoryLotsController {
   findOne(
     @Param('id', ParseUUIDPipe) id: string,
     @Req() req: AuthenticatedRequest,
-  ): Promise<InventoryLotSchema> {
+  ): Promise<InventoryLotEntity> {
     return this.inventoryLotsService.findOne(req.user.idCompany!, id);
   }
 
@@ -68,7 +68,7 @@ export class InventoryLotsController {
     @Param('id', ParseUUIDPipe) id: string,
     @Body() dto: UpdateInventoryLotDto,
     @Req() req: AuthenticatedRequest,
-  ): Promise<InventoryLotSchema> {
+  ): Promise<InventoryLotEntity> {
     return this.inventoryLotsService.update(req.user.idCompany!, id, dto);
   }
 
@@ -79,7 +79,7 @@ export class InventoryLotsController {
   blockExpiredLot(
     @Param('id', ParseUUIDPipe) id: string,
     @Req() req: AuthenticatedRequest,
-  ): Promise<InventoryLotSchema> {
+  ): Promise<InventoryLotEntity> {
     return this.inventoryLotsService.blockExpiredLot(
       req.user.idCompany!,
       req.user.sub,

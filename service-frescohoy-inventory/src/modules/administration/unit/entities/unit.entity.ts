@@ -20,7 +20,7 @@ import {
 @Check('inventory_ck_unit_code_not_empty', `btrim("code") <> ''`)
 @Check('inventory_ck_unit_name_not_empty', `btrim("name") <> ''`)
 @Check('inventory_ck_unit_symbol_not_empty', `btrim("symbol") <> ''`)
-export class UnitSchema {
+export class UnitEntity {
   @PrimaryGeneratedColumn('uuid', { name: 'id' })
   id: string;
 

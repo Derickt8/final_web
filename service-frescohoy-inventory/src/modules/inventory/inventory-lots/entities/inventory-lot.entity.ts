@@ -14,10 +14,10 @@ import {
   UpdateDateColumn,
 } from 'typeorm';
 import BigNumber from 'bignumber.js';
-import { CompanySchema } from '../../../auth/schemas/company.schema';
-import { InventoryMovementSchema } from '../../inventory-movements/schemas/inventory-movement.schema';
-import { LiquidationOfferSchema } from '../../core-inventory/schemas/liquidation-offer.schema';
-import { ProductSchema } from '../../products/schemas/product.schema';
+import { CompanyEntity } from '../../../auth/entities/company.entity';
+import { InventoryMovementEntity } from '../../inventory-movements/entities/inventory-movement.entity';
+import { LiquidationOfferEntity } from '../../core-inventory/entities/liquidation-offer.entity';
+import { ProductEntity } from '../../products/entities/product.entity';
 
 @Entity({
   name: 'inventory_lot',
@@ -43,14 +43,14 @@ import { ProductSchema } from '../../products/schemas/product.schema';
 )
 @Check('inventory_ck_lot_code_not_empty', `btrim("lotCode") <> ''`)
 @Check('inventory_ck_lot_supplier_not_empty', `btrim("supplierName") <> ''`)
-export class InventoryLotSchema {
+export class InventoryLotEntity {
   @PrimaryGeneratedColumn('uuid', { name: 'id' })
   id: string;
 
   @Column({ name: 'idCompany', type: 'uuid', nullable: false })
   idCompany: string;
 
-  @ManyToOne(() => CompanySchema, (company) => company.lots, {
+  @ManyToOne(() => CompanyEntity, (company) => company.lots, {
     nullable: false,
     onDelete: 'RESTRICT',
     onUpdate: 'CASCADE',
@@ -60,12 +60,12 @@ export class InventoryLotSchema {
     referencedColumnName: 'id',
     foreignKeyConstraintName: 'inventory_fk_lot_company',
   })
-  company: CompanySchema;
+  company: CompanyEntity;
 
   @Column({ name: 'idProduct', type: 'uuid', nullable: false })
   idProduct: string;
 
-  @ManyToOne(() => ProductSchema, (product) => product.lots, {
+  @ManyToOne(() => ProductEntity, (product) => product.lots, {
     nullable: false,
     onDelete: 'RESTRICT',
     onUpdate: 'CASCADE',
@@ -75,7 +75,7 @@ export class InventoryLotSchema {
     referencedColumnName: 'id',
     foreignKeyConstraintName: 'inventory_fk_lot_product',
   })
-  product: ProductSchema;
+  product: ProductEntity;
 
   @Column({
     name: 'supplierName',
@@ -126,11 +126,11 @@ export class InventoryLotSchema {
   })
   isBlocked: boolean;
 
-  @OneToMany(() => InventoryMovementSchema, (movement) => movement.lot)
-  movements: InventoryMovementSchema[];
+  @OneToMany(() => InventoryMovementEntity, (movement) => movement.lot)
+  movements: InventoryMovementEntity[];
 
-  @OneToOne(() => LiquidationOfferSchema, (offer) => offer.lot)
-  liquidationOffer: LiquidationOfferSchema | null;
+  @OneToOne(() => LiquidationOfferEntity, (offer) => offer.lot)
+  liquidationOffer: LiquidationOfferEntity | null;
 
   @CreateDateColumn({
     name: 'createdAt',

@@ -9,8 +9,8 @@ import {
   Query,
 } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
-import { Roles } from '../../auth/strategies/roles.decorator';
-import { UnitSchema } from './schemas/unit.schema';
+import { Roles } from '../../auth/decorators/roles.decorator';
+import { UnitEntity } from './entities/unit.entity';
 import { PaginationDto } from '../../../common/dto/pagination.dto';
 import { ChangeUnitStatusDto } from './dto/change-unit-status.dto';
 import { CreateUnitDto } from './dto/create-unit.dto';
@@ -26,7 +26,7 @@ export class UnitsController {
 
   @Post()
   @ApiOperation({ summary: 'Create a global commercial presentation unit' })
-  create(@Body() dto: CreateUnitDto): Promise<UnitSchema> {
+  create(@Body() dto: CreateUnitDto): Promise<UnitEntity> {
     return this.unitsService.create(dto);
   }
 
@@ -44,7 +44,7 @@ export class UnitsController {
 
   @Get(':id')
   @ApiOperation({ summary: 'Find presentation unit by ID' })
-  findOne(@Param('id', ParseUUIDPipe) id: string): Promise<UnitSchema> {
+  findOne(@Param('id', ParseUUIDPipe) id: string): Promise<UnitEntity> {
     return this.unitsService.findOne(id);
   }
 
@@ -53,7 +53,7 @@ export class UnitsController {
   update(
     @Param('id', ParseUUIDPipe) id: string,
     @Body() dto: UpdateUnitDto,
-  ): Promise<UnitSchema> {
+  ): Promise<UnitEntity> {
     return this.unitsService.update(id, dto);
   }
 
@@ -62,7 +62,7 @@ export class UnitsController {
   changeStatus(
     @Param('id', ParseUUIDPipe) id: string,
     @Body() dto: ChangeUnitStatusDto,
-  ): Promise<UnitSchema> {
+  ): Promise<UnitEntity> {
     return this.unitsService.changeStatus(id, dto);
   }
 }

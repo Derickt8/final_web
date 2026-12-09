@@ -11,9 +11,9 @@ import {
   PrimaryGeneratedColumn,
   UpdateDateColumn,
 } from 'typeorm';
-import { CompanySchema } from '../../../auth/schemas/company.schema';
-import { ProductSchema } from '../../products/schemas/product.schema';
-import { UnitSchema } from '../../../administration/unit/schemas/unit.schema';
+import { CompanyEntity } from '../../../auth/entities/company.entity';
+import { ProductEntity } from '../../products/entities/product.entity';
+import { UnitEntity } from '../../../administration/unit/entities/unit.entity';
 
 @Entity({
   name: 'product_unit',
@@ -43,14 +43,14 @@ import { UnitSchema } from '../../../administration/unit/schemas/unit.schema';
 )
 @Check('inventory_ck_product_unit_code_not_empty', `btrim("code") <> ''`)
 @Check('inventory_ck_product_unit_name_not_empty', `btrim("name") <> ''`)
-export class ProductUnitSchema {
+export class ProductUnitEntity {
   @PrimaryGeneratedColumn('uuid', { name: 'id' })
   id: string;
 
   @Column({ name: 'idCompany', type: 'uuid', nullable: false })
   idCompany: string;
 
-  @ManyToOne(() => CompanySchema, {
+  @ManyToOne(() => CompanyEntity, {
     nullable: false,
     onDelete: 'RESTRICT',
     onUpdate: 'CASCADE',
@@ -60,12 +60,12 @@ export class ProductUnitSchema {
     referencedColumnName: 'id',
     foreignKeyConstraintName: 'inventory_fk_product_unit_company',
   })
-  company: CompanySchema;
+  company: CompanyEntity;
 
   @Column({ name: 'idProduct', type: 'uuid', nullable: false })
   idProduct: string;
 
-  @ManyToOne(() => ProductSchema, (product) => product.productUnits, {
+  @ManyToOne(() => ProductEntity, (product) => product.productUnits, {
     nullable: false,
     onDelete: 'RESTRICT',
     onUpdate: 'CASCADE',
@@ -75,12 +75,12 @@ export class ProductUnitSchema {
     referencedColumnName: 'id',
     foreignKeyConstraintName: 'inventory_fk_product_unit_product',
   })
-  product: ProductSchema;
+  product: ProductEntity;
 
   @Column({ name: 'idUnit', type: 'uuid', nullable: false })
   idUnit: string;
 
-  @ManyToOne(() => UnitSchema, {
+  @ManyToOne(() => UnitEntity, {
     nullable: false,
     onDelete: 'RESTRICT',
     onUpdate: 'CASCADE',
@@ -90,7 +90,7 @@ export class ProductUnitSchema {
     referencedColumnName: 'id',
     foreignKeyConstraintName: 'inventory_fk_product_unit_unit',
   })
-  unit: UnitSchema;
+  unit: UnitEntity;
 
   @Column({ name: 'code', type: 'varchar', length: 50, nullable: false })
   code: string;

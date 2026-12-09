@@ -33,7 +33,7 @@ export default new DataSource({
   database: process.env.POSTGRES_DB,
   schema: process.env.POSTGRES_SCHEMA,
   ssl,
-  entities: ['src/**/*.schema{.ts,.js}'],
+  entities: ['src/**/*.entity{.ts,.js}'],
   migrations: ['src/database/migrations/*{.ts,.js}'],
   migrationsTableName: 'migrations',
   synchronize: false,

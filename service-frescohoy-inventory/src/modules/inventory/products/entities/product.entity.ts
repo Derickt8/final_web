@@ -13,10 +13,10 @@ import {
   UpdateDateColumn,
 } from 'typeorm';
 import BigNumber from 'bignumber.js';
-import { CategorySchema } from '../../categories/schemas/category.schema';
-import { CompanySchema } from '../../../auth/schemas/company.schema';
-import { InventoryLotSchema } from '../../inventory-lots/schemas/inventory-lot.schema';
-import { ProductUnitSchema } from '../../product-units/schemas/product-unit.schema';
+import { CategoryEntity } from '../../categories/entities/category.entity';
+import { CompanyEntity } from '../../../auth/entities/company.entity';
+import { InventoryLotEntity } from '../../inventory-lots/entities/inventory-lot.entity';
+import { ProductUnitEntity } from '../../product-units/entities/product-unit.entity';
 
 @Entity({
   name: 'product',
@@ -33,14 +33,14 @@ import { ProductUnitSchema } from '../../product-units/schemas/product-unit.sche
 @Check('inventory_ck_product_code_not_empty', `btrim("code") <> ''`)
 @Check('inventory_ck_product_name_not_empty', `btrim("name") <> ''`)
 @Check('inventory_ck_product_category_not_empty', `btrim("categoryName") <> ''`)
-export class ProductSchema {
+export class ProductEntity {
   @PrimaryGeneratedColumn('uuid', { name: 'id' })
   id: string;
 
   @Column({ name: 'idCompany', type: 'uuid', nullable: false })
   idCompany: string;
 
-  @ManyToOne(() => CompanySchema, (company) => company.products, {
+  @ManyToOne(() => CompanyEntity, (company) => company.products, {
     nullable: false,
     onDelete: 'RESTRICT',
     onUpdate: 'CASCADE',
@@ -50,12 +50,12 @@ export class ProductSchema {
     referencedColumnName: 'id',
     foreignKeyConstraintName: 'inventory_fk_product_company',
   })
-  company: CompanySchema;
+  company: CompanyEntity;
 
   @Column({ name: 'idCategory', type: 'uuid', nullable: false })
   idCategory: string;
 
-  @ManyToOne(() => CategorySchema, {
+  @ManyToOne(() => CategoryEntity, {
     nullable: false,
     onDelete: 'RESTRICT',
     onUpdate: 'CASCADE',
@@ -65,7 +65,7 @@ export class ProductSchema {
     referencedColumnName: 'id',
     foreignKeyConstraintName: 'inventory_fk_product_category',
   })
-  category: CategorySchema;
+  category: CategoryEntity;
 
   @Column({ name: 'code', type: 'varchar', length: 50, nullable: false })
   code: string;
@@ -118,11 +118,11 @@ export class ProductSchema {
   })
   isActive: boolean;
 
-  @OneToMany(() => InventoryLotSchema, (lot) => lot.product)
-  lots: InventoryLotSchema[];
+  @OneToMany(() => InventoryLotEntity, (lot) => lot.product)
+  lots: InventoryLotEntity[];
 
-  @OneToMany(() => ProductUnitSchema, (productUnit) => productUnit.product)
-  productUnits: ProductUnitSchema[];
+  @OneToMany(() => ProductUnitEntity, (productUnit) => productUnit.product)
+  productUnits: ProductUnitEntity[];
 
   @CreateDateColumn({
     name: 'createdAt',

@@ -2,22 +2,19 @@ import { Global, Module } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { APP_GUARD } from '@nestjs/core';
 import { JwtModule, JwtModuleOptions } from '@nestjs/jwt';
-import { PassportModule } from '@nestjs/passport';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { IEnvironment } from '../../common/interfaces/environment.interface';
-import { CompanySchema } from './schemas/company.schema';
-import { UserSchema } from './schemas/user.schema';
+import { CompanyEntity } from './entities/company.entity';
+import { UserEntity } from './entities/user.entity';
 import { AuthController } from './auth.controller';
 import { AuthService } from './auth.service';
 import { CustomAuthGuards } from './guards/custom-auth.guards';
 import { RolesGuard } from './guards/roles.guard';
-import { JwtStrategy } from './strategies/jwt.strategy';
 
 @Global()
 @Module({
   imports: [
-    PassportModule,
-    TypeOrmModule.forFeature([UserSchema, CompanySchema]),
+    TypeOrmModule.forFeature([UserEntity, CompanyEntity]),
     JwtModule.registerAsync({
       inject: [ConfigService],
       useFactory: (configService: ConfigService): JwtModuleOptions => {
@@ -35,7 +32,6 @@ import { JwtStrategy } from './strategies/jwt.strategy';
   controllers: [AuthController],
   providers: [
     AuthService,
-    JwtStrategy,
     {
       provide: APP_GUARD,
       useClass: CustomAuthGuards,

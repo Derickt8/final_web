@@ -1,23 +1,23 @@
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
-import { CompanySchema } from '../../auth/schemas/company.schema';
-import { InventoryLotSchema } from '../inventory-lots/schemas/inventory-lot.schema';
-import { InventoryMovementSchema } from '../inventory-movements/schemas/inventory-movement.schema';
-import { LiquidationOfferSchema } from './schemas/liquidation-offer.schema';
-import { ProductSchema } from '../products/schemas/product.schema';
-import { UserSchema } from '../../auth/schemas/user.schema';
+import { CompanyEntity } from '../../auth/entities/company.entity';
+import { InventoryLotEntity } from '../inventory-lots/entities/inventory-lot.entity';
+import { InventoryMovementEntity } from '../inventory-movements/entities/inventory-movement.entity';
+import { LiquidationOfferEntity } from './entities/liquidation-offer.entity';
+import { ProductEntity } from '../products/entities/product.entity';
+import { UserEntity } from '../../auth/entities/user.entity';
 import { CoreInventoryController } from './core-inventory.controller';
 import { CoreInventoryService } from './core-inventory.service';
 
 @Module({
   imports: [
     TypeOrmModule.forFeature([
-      CompanySchema,
-      InventoryLotSchema,
-      InventoryMovementSchema,
-      LiquidationOfferSchema,
-      ProductSchema,
-      UserSchema,
+      CompanyEntity,
+      InventoryLotEntity,
+      InventoryMovementEntity,
+      LiquidationOfferEntity,
+      ProductEntity,
+      UserEntity,
     ]),
   ],
   controllers: [CoreInventoryController],

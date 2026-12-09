@@ -5,7 +5,7 @@ import { Repository } from 'typeorm';
 import { PaginationDto } from '../../../common/dto/pagination.dto';
 import { applyWhitelistedWhere } from '../../../common/validators/query-filter.helper';
 import { FilterInventoryMovementDto } from './dto/filter-inventory-movement.dto';
-import { InventoryMovementSchema } from './schemas/inventory-movement.schema';
+import { InventoryMovementEntity } from './entities/inventory-movement.entity';
 
 export type OfferOrderSummaryItemDto = {
   id: number;
@@ -17,8 +17,8 @@ export type OfferOrderSummaryItemDto = {
 @Injectable()
 export class InventoryMovementsService {
   constructor(
-    @InjectRepository(InventoryMovementSchema)
-    private readonly movementRepository: Repository<InventoryMovementSchema>,
+    @InjectRepository(InventoryMovementEntity)
+    private readonly movementRepository: Repository<InventoryMovementEntity>,
   ) {}
 
   async findAll(idCompany: string, paginationDto: FilterInventoryMovementDto) {
@@ -200,7 +200,7 @@ export class InventoryMovementsService {
   async findByLot(
     idCompany: string,
     idLot: string,
-  ): Promise<InventoryMovementSchema[]> {
+  ): Promise<InventoryMovementEntity[]> {
     return this.movementRepository.find({
       where: { idCompany, idLot },
       relations: { lot: { product: true }, user: true },

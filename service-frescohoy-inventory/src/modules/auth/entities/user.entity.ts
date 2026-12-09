@@ -13,8 +13,8 @@ import {
   UpdateDateColumn,
 } from 'typeorm';
 import type { UserRole } from '../../../common/types/inventory.types';
-import { CompanySchema } from './company.schema';
-import { InventoryMovementSchema } from '../../inventory/inventory-movements/schemas/inventory-movement.schema';
+import { CompanyEntity } from './company.entity';
+import { InventoryMovementEntity } from '../../inventory/inventory-movements/entities/inventory-movement.entity';
 
 @Entity({
   name: 'user',
@@ -30,14 +30,14 @@ import { InventoryMovementSchema } from '../../inventory/inventory-movements/sch
   `("role" = 'ADMIN' AND "idCompany" IS NOT NULL) OR ("role" = 'CUSTOMER' AND "idCompany" IS NULL)`,
 )
 @Check('inventory_ck_user_email_not_empty', `btrim("email") <> ''`)
-export class UserSchema {
+export class UserEntity {
   @PrimaryGeneratedColumn('uuid', { name: 'id' })
   id: string;
 
   @Column({ name: 'idCompany', type: 'uuid', nullable: true })
   idCompany: string | null;
 
-  @ManyToOne(() => CompanySchema, (company) => company.users, {
+  @ManyToOne(() => CompanyEntity, (company) => company.users, {
     nullable: true,
     onDelete: 'RESTRICT',
     onUpdate: 'CASCADE',
@@ -47,7 +47,7 @@ export class UserSchema {
     referencedColumnName: 'id',
     foreignKeyConstraintName: 'inventory_fk_user_company',
   })
-  company: CompanySchema | null;
+  company: CompanyEntity | null;
 
   @Column({
     name: 'identification',
@@ -92,8 +92,8 @@ export class UserSchema {
   })
   isActive: boolean;
 
-  @OneToMany(() => InventoryMovementSchema, (movement) => movement.user)
-  movements: InventoryMovementSchema[];
+  @OneToMany(() => InventoryMovementEntity, (movement) => movement.user)
+  movements: InventoryMovementEntity[];
 
   @CreateDateColumn({
     name: 'createdAt',

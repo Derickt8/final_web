@@ -8,10 +8,10 @@ import {
 } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import type { AuthenticatedRequest } from '../../auth/guards/roles.guard';
-import { Roles } from '../../auth/strategies/roles.decorator';
+import { Roles } from '../../auth/decorators/roles.decorator';
 import { PaginationDto } from '../../../common/dto/pagination.dto';
 import { FilterInventoryMovementDto } from './dto/filter-inventory-movement.dto';
-import { InventoryMovementSchema } from './schemas/inventory-movement.schema';
+import { InventoryMovementEntity } from './entities/inventory-movement.entity';
 import {
   InventoryMovementsService,
   OfferOrderSummaryItemDto,
@@ -89,7 +89,7 @@ export class InventoryMovementsController {
   findByLot(
     @Param('idLot', ParseUUIDPipe) idLot: string,
     @Req() req: AuthenticatedRequest,
-  ): Promise<InventoryMovementSchema[]> {
+  ): Promise<InventoryMovementEntity[]> {
     return this.inventoryMovementsService.findByLot(req.user.idCompany!, idLot);
   }
 }

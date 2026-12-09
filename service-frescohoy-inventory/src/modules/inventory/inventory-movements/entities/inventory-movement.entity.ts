@@ -11,9 +11,9 @@ import {
 } from 'typeorm';
 import BigNumber from 'bignumber.js';
 import type { MovementType } from '../../../../common/types/inventory.types';
-import { CompanySchema } from '../../../auth/schemas/company.schema';
-import { InventoryLotSchema } from '../../inventory-lots/schemas/inventory-lot.schema';
-import { UserSchema } from '../../../auth/schemas/user.schema';
+import { CompanyEntity } from '../../../auth/entities/company.entity';
+import { InventoryLotEntity } from '../../inventory-lots/entities/inventory-lot.entity';
+import { UserEntity } from '../../../auth/entities/user.entity';
 
 @Entity({
   name: 'inventory_movement',
@@ -33,7 +33,7 @@ import { UserSchema } from '../../../auth/schemas/user.schema';
 @Check('inventory_ck_movement_before', `"stockQuantityBefore" >= 0`)
 @Check('inventory_ck_movement_after', `"stockQuantityAfter" >= 0`)
 @Check('inventory_ck_movement_price', `"appliedUnitPrice" >= 0`)
-export class InventoryMovementSchema {
+export class InventoryMovementEntity {
   @PrimaryGeneratedColumn('uuid', { name: 'id' })
   id: string;
 
@@ -43,7 +43,7 @@ export class InventoryMovementSchema {
   @Column({ name: 'idCompany', type: 'uuid', nullable: false })
   idCompany: string;
 
-  @ManyToOne(() => CompanySchema, {
+  @ManyToOne(() => CompanyEntity, {
     nullable: false,
     onDelete: 'RESTRICT',
     onUpdate: 'CASCADE',
@@ -53,12 +53,12 @@ export class InventoryMovementSchema {
     referencedColumnName: 'id',
     foreignKeyConstraintName: 'inventory_fk_movement_company',
   })
-  company: CompanySchema;
+  company: CompanyEntity;
 
   @Column({ name: 'idLot', type: 'uuid', nullable: false })
   idLot: string;
 
-  @ManyToOne(() => InventoryLotSchema, (lot) => lot.movements, {
+  @ManyToOne(() => InventoryLotEntity, (lot) => lot.movements, {
     nullable: false,
     onDelete: 'RESTRICT',
     onUpdate: 'CASCADE',
@@ -68,12 +68,12 @@ export class InventoryMovementSchema {
     referencedColumnName: 'id',
     foreignKeyConstraintName: 'inventory_fk_movement_lot',
   })
-  lot: InventoryLotSchema;
+  lot: InventoryLotEntity;
 
   @Column({ name: 'idUser', type: 'uuid', nullable: false })
   idUser: string;
 
-  @ManyToOne(() => UserSchema, (user) => user.movements, {
+  @ManyToOne(() => UserEntity, (user) => user.movements, {
     nullable: false,
     onDelete: 'RESTRICT',
     onUpdate: 'CASCADE',
@@ -83,7 +83,7 @@ export class InventoryMovementSchema {
     referencedColumnName: 'id',
     foreignKeyConstraintName: 'inventory_fk_movement_user',
   })
-  user: UserSchema;
+  user: UserEntity;
 
   @Column({
     name: 'movementType',

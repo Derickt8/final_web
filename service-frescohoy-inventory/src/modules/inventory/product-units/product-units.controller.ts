@@ -11,8 +11,8 @@ import {
 } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import type { AuthenticatedRequest } from '../../auth/guards/roles.guard';
-import { Roles } from '../../auth/strategies/roles.decorator';
-import { ProductUnitSchema } from './schemas/product-unit.schema';
+import { Roles } from '../../auth/decorators/roles.decorator';
+import { ProductUnitEntity } from './entities/product-unit.entity';
 import { PaginationDto } from '../../../common/dto/pagination.dto';
 import { ChangeProductUnitStatusDto } from './dto/change-product-unit-status.dto';
 import { CreateProductUnitDto } from './dto/create-product-unit.dto';
@@ -37,7 +37,7 @@ export class ProductUnitsController {
   create(
     @Body() dto: CreateProductUnitDto,
     @Req() req: AuthenticatedRequest,
-  ): Promise<ProductUnitSchema> {
+  ): Promise<ProductUnitEntity> {
     return this.productUnitsService.create(req.user.idCompany!, dto);
   }
 
@@ -67,7 +67,7 @@ export class ProductUnitsController {
   findByProduct(
     @Param('idProduct', ParseUUIDPipe) idProduct: string,
     @Req() req: AuthenticatedRequest,
-  ): Promise<ProductUnitSchema[]> {
+  ): Promise<ProductUnitEntity[]> {
     return this.productUnitsService.findByProduct(
       req.user.idCompany!,
       idProduct,
@@ -79,7 +79,7 @@ export class ProductUnitsController {
   findOne(
     @Param('id', ParseUUIDPipe) id: string,
     @Req() req: AuthenticatedRequest,
-  ): Promise<ProductUnitSchema> {
+  ): Promise<ProductUnitEntity> {
     return this.productUnitsService.findOne(req.user.idCompany!, id);
   }
 
@@ -89,7 +89,7 @@ export class ProductUnitsController {
     @Param('id', ParseUUIDPipe) id: string,
     @Body() dto: UpdateProductUnitDto,
     @Req() req: AuthenticatedRequest,
-  ): Promise<ProductUnitSchema> {
+  ): Promise<ProductUnitEntity> {
     return this.productUnitsService.update(req.user.idCompany!, id, dto);
   }
 
@@ -99,7 +99,7 @@ export class ProductUnitsController {
     @Param('id', ParseUUIDPipe) id: string,
     @Body() dto: ChangeProductUnitStatusDto,
     @Req() req: AuthenticatedRequest,
-  ): Promise<ProductUnitSchema> {
+  ): Promise<ProductUnitEntity> {
     return this.productUnitsService.changeStatus(req.user.idCompany!, id, dto);
   }
 }

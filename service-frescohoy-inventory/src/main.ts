@@ -8,8 +8,6 @@ import { ConfigService } from '@nestjs/config';
 import { NestFactory } from '@nestjs/core';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import * as bodyParser from 'body-parser';
-import { NextFunction, Request, Response } from 'express';
-import { I18nMiddleware } from 'nestjs-i18n';
 import { AppModule } from './app.module';
 import { AllExceptionFilter } from './common/filters/http-exception.filter';
 import { TimeoutInterceptors } from './common/interceptors/timeout.interceptors';
@@ -47,24 +45,6 @@ async function bootstrap() {
 
   app.use(bodyParser.json({ limit: '50mb' }));
   app.use(bodyParser.urlencoded({ limit: '50mb', extended: true }));
-
-  app.use((req: Request, res: Response, next: NextFunction) => {
-    const origin = req.get('origin');
-    if (!origin) {
-      return next();
-    }
-    if (!allowedCorsOrigins.includes(origin)) {
-      logger.warn(
-        `Request blocked - Origin not allowed: ${origin} - ${req.method} ${req.originalUrl}`,
-      );
-      return res.status(403).json({
-        statusCode: 403,
-        error: 'Forbidden',
-        message: 'Origin not allowed',
-      });
-    }
-    next();
-  });
 
   app.enableCors({
     origin: allowedCorsOrigins,
@@ -122,8 +102,6 @@ async function bootstrap() {
   SwaggerModule.setup('api/docs', app, document, {
     swaggerOptions: { filter: true },
   });
-
-  app.use(I18nMiddleware);
 
   await app.listen(setupApi.port);
   logger.log(`Application running in ${environment} on ${await app.getUrl()}`);

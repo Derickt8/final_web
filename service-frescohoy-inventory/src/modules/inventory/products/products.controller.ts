@@ -11,8 +11,8 @@ import {
 } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import type { AuthenticatedRequest } from '../../auth/guards/roles.guard';
-import { Roles } from '../../auth/strategies/roles.decorator';
-import { ProductSchema } from './schemas/product.schema';
+import { Roles } from '../../auth/decorators/roles.decorator';
+import { ProductEntity } from './entities/product.entity';
 import { PaginationDto } from '../../../common/dto/pagination.dto';
 import { ChangeProductStatusDto } from './dto/change-product-status.dto';
 import { CreateProductDto } from './dto/create-product.dto';
@@ -33,7 +33,7 @@ export class ProductsController {
   create(
     @Body() dto: CreateProductDto,
     @Req() req: AuthenticatedRequest,
-  ): Promise<ProductSchema> {
+  ): Promise<ProductEntity> {
     return this.productsService.create(req.user.idCompany!, dto);
   }
 
@@ -61,7 +61,7 @@ export class ProductsController {
   findOne(
     @Param('id', ParseUUIDPipe) id: string,
     @Req() req: AuthenticatedRequest,
-  ): Promise<ProductSchema> {
+  ): Promise<ProductEntity> {
     return this.productsService.findOne(req.user.idCompany!, id);
   }
 
@@ -71,7 +71,7 @@ export class ProductsController {
     @Param('id', ParseUUIDPipe) id: string,
     @Body() dto: UpdateProductDto,
     @Req() req: AuthenticatedRequest,
-  ): Promise<ProductSchema> {
+  ): Promise<ProductEntity> {
     return this.productsService.update(req.user.idCompany!, id, dto);
   }
 
@@ -81,7 +81,7 @@ export class ProductsController {
     @Param('id', ParseUUIDPipe) id: string,
     @Body() dto: ChangeProductStatusDto,
     @Req() req: AuthenticatedRequest,
-  ): Promise<ProductSchema> {
+  ): Promise<ProductEntity> {
     return this.productsService.changeStatus(req.user.idCompany!, id, dto);
   }
 }

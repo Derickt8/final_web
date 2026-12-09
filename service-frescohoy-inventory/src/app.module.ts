@@ -1,8 +1,6 @@
 import { Module } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
-import { PassportModule } from '@nestjs/passport';
 import { TypeOrmModule } from '@nestjs/typeorm';
-import { I18nModule, QueryResolver } from 'nestjs-i18n';
 import configurations from '../config/configurations';
 import { AppController } from './app.controller';
 import { AuthModule } from './modules/auth/auth.module';
@@ -18,15 +16,6 @@ import { UnitsModule } from './modules/administration/unit/units.module';
 
 @Module({
   imports: [
-    PassportModule,
-    I18nModule.forRoot({
-      fallbackLanguage: 'es',
-      loaderOptions: {
-        path: 'locales/',
-        watch: false,
-      },
-      resolvers: [new QueryResolver(['lang'])],
-    }),
     ConfigModule.forRoot({
       envFilePath: (() => {
         const envFileMapping: Record<string, string> = {
@@ -57,7 +46,7 @@ import { UnitsModule } from './modules/administration/unit/units.module';
           password: db.password,
           database: db.database,
           schema: db.schema,
-          entities: [__dirname + '/**/*.schema{.ts,.js}'],
+          entities: [__dirname + '/**/*.entity{.ts,.js}'],
           migrations: ['dist/database/migrations/*.js'],
           synchronize: false,
           logging:

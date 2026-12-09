@@ -18,9 +18,9 @@ import {
   ApiTags,
 } from '@nestjs/swagger';
 import type { AuthenticatedRequest } from '../../auth/guards/roles.guard';
-import { Roles } from '../../auth/strategies/roles.decorator';
+import { Roles } from '../../auth/decorators/roles.decorator';
 import { PaginationDto } from '../../../common/dto/pagination.dto';
-import { LiquidationOfferSchema } from './schemas/liquidation-offer.schema';
+import { LiquidationOfferEntity } from './entities/liquidation-offer.entity';
 import {
   AuditResultDto,
   CoreInventoryService,
@@ -200,7 +200,7 @@ export class CoreInventoryController {
   publishCompanyOffer(
     @Body() dto: PublishOfferDto,
     @Req() req: AuthenticatedRequest,
-  ): Promise<LiquidationOfferSchema> {
+  ): Promise<LiquidationOfferEntity> {
     return this.coreInventoryService.publishCompanyOffer(
       req.user.idCompany!,
       dto,
@@ -216,7 +216,7 @@ export class CoreInventoryController {
     @Param('idOffer', ParseUUIDPipe) idOffer: string,
     @Body() dto: ChangeOfferStatusDto,
     @Req() req: AuthenticatedRequest,
-  ): Promise<LiquidationOfferSchema> {
+  ): Promise<LiquidationOfferEntity> {
     return this.coreInventoryService.changeOfferStatus(
       req.user.idCompany!,
       idOffer,
@@ -233,7 +233,7 @@ export class CoreInventoryController {
     @Param('idOffer', ParseUUIDPipe) idOffer: string,
     @Body() dto: UpdatePickupWindowDto,
     @Req() req: AuthenticatedRequest,
-  ): Promise<LiquidationOfferSchema> {
+  ): Promise<LiquidationOfferEntity> {
     return this.coreInventoryService.updateOfferPickupWindow(
       req.user.idCompany!,
       idOffer,

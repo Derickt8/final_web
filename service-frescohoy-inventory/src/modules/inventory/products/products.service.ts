@@ -6,13 +6,12 @@ import {
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import BigNumber from 'bignumber.js';
-import { I18nService } from 'nestjs-i18n';
 import { EntityManager, Not, Repository } from 'typeorm';
 import { PaginationDto } from '../../../common/dto/pagination.dto';
-import { CategorySchema } from '../categories/schemas/category.schema';
-import { ProductSchema } from './schemas/product.schema';
-import { ProductUnitSchema } from '../product-units/schemas/product-unit.schema';
-import { UnitSchema } from '../../administration/unit/schemas/unit.schema';
+import { CategoryEntity } from '../categories/entities/category.entity';
+import { ProductEntity } from './entities/product.entity';
+import { ProductUnitEntity } from '../product-units/entities/product-unit.entity';
+import { UnitEntity } from '../../administration/unit/entities/unit.entity';
 import { applyWhitelistedWhere } from '../../../common/validators/query-filter.helper';
 import { ChangeProductStatusDto } from './dto/change-product-status.dto';
 import { CreateProductDto } from './dto/create-product.dto';
@@ -28,25 +27,24 @@ export type ProductSummaryItemDto = {
 @Injectable()
 export class ProductsService {
   constructor(
-    @InjectRepository(ProductSchema)
-    private readonly productRepository: Repository<ProductSchema>,
-    @InjectRepository(CategorySchema)
-    private readonly categoryRepository: Repository<CategorySchema>,
-    @InjectRepository(UnitSchema)
-    private readonly unitRepository: Repository<UnitSchema>,
-    private readonly i18n: I18nService,
+    @InjectRepository(ProductEntity)
+    private readonly productRepository: Repository<ProductEntity>,
+    @InjectRepository(CategoryEntity)
+    private readonly categoryRepository: Repository<CategoryEntity>,
+    @InjectRepository(UnitEntity)
+    private readonly unitRepository: Repository<UnitEntity>,
   ) {}
 
   async create(
     idCompany: string,
     dto: CreateProductDto,
-  ): Promise<ProductSchema> {
+  ): Promise<ProductEntity> {
     return this.productRepository.manager.transaction(
-      async (manager: EntityManager): Promise<ProductSchema> => {
-        const productRepo = manager.getRepository(ProductSchema);
-        const categoryRepo = manager.getRepository(CategorySchema);
-        const unitRepo = manager.getRepository(UnitSchema);
-        const productUnitRepo = manager.getRepository(ProductUnitSchema);
+      async (manager: EntityManager): Promise<ProductEntity> => {
+        const productRepo = manager.getRepository(ProductEntity);
+        const categoryRepo = manager.getRepository(CategoryEntity);
+        const unitRepo = manager.getRepository(UnitEntity);
+        const productUnitRepo = manager.getRepository(ProductUnitEntity);
 
         const code = dto.code.trim().toUpperCase();
         const existing = await productRepo.findOne({
@@ -54,9 +52,7 @@ export class ProductsService {
         });
         if (existing) {
           throw new ConflictException(
-            this.i18n.translate('translate.product_code_already_exists', {
-              args: { code },
-            }),
+            `Ya existe un producto con el código ${code}.`,
           );
         }
 
@@ -221,7 +217,7 @@ export class ProductsService {
     ];
   }
 
-  async findOne(idCompany: string, id: string): Promise<ProductSchema> {
+  async findOne(idCompany: string, id: string): Promise<ProductEntity> {
     return this.findOneWithRepo(this.productRepository, idCompany, id);
   }
 
@@ -229,13 +225,13 @@ export class ProductsService {
     idCompany: string,
     id: string,
     dto: UpdateProductDto,
-  ): Promise<ProductSchema> {
+  ): Promise<ProductEntity> {
     return this.productRepository.manager.transaction(
-      async (manager: EntityManager): Promise<ProductSchema> => {
-        const productRepo = manager.getRepository(ProductSchema);
-        const categoryRepo = manager.getRepository(CategorySchema);
-        const unitRepo = manager.getRepository(UnitSchema);
-        const productUnitRepo = manager.getRepository(ProductUnitSchema);
+      async (manager: EntityManager): Promise<ProductEntity> => {
+        const productRepo = manager.getRepository(ProductEntity);
+        const categoryRepo = manager.getRepository(CategoryEntity);
+        const unitRepo = manager.getRepository(UnitEntity);
+        const productUnitRepo = manager.getRepository(ProductUnitEntity);
 
         const current = await this.findOneWithRepo(productRepo, idCompany, id);
         const code = dto.code?.trim().toUpperCase() ?? current.code;
@@ -245,9 +241,7 @@ export class ProductsService {
         });
         if (duplicate) {
           throw new ConflictException(
-            this.i18n.translate('translate.product_code_already_exists', {
-              args: { code },
-            }),
+            `Ya existe un producto con el código ${code}.`,
           );
         }
 
@@ -334,7 +328,7 @@ export class ProductsService {
     idCompany: string,
     id: string,
     dto: ChangeProductStatusDto,
-  ): Promise<ProductSchema> {
+  ): Promise<ProductEntity> {
     const current = await this.findOne(idCompany, id);
     current.isActive = dto.isActive;
     await this.productRepository.save(current);
@@ -342,27 +336,27 @@ export class ProductsService {
   }
 
   private async findOneWithRepo(
-    repo: Repository<ProductSchema>,
+    repo: Repository<ProductEntity>,
     idCompany: string,
     id: string,
-  ): Promise<ProductSchema> {
+  ): Promise<ProductEntity> {
     const entity = await repo.findOne({
       where: { id, idCompany },
       relations: { category: true, productUnits: { unit: true } },
     });
     if (!entity) {
       throw new NotFoundException(
-        this.i18n.translate('translate.product_not_found', { args: { id } }),
+        `No se encontró el producto con ID ${id}.`,
       );
     }
     return entity;
   }
 
   private async resolveBaseUnit(
-    unitRepo: Repository<UnitSchema>,
+    unitRepo: Repository<UnitEntity>,
     idBaseUnit?: string,
     unitMeasure?: string,
-  ): Promise<UnitSchema | null> {
+  ): Promise<UnitEntity | null> {
     if (idBaseUnit) {
       const unit = await unitRepo.findOne({ where: { id: idBaseUnit } });
       if (!unit) {

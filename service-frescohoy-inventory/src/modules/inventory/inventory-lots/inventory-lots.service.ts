@@ -7,14 +7,13 @@ import {
 import { InjectRepository } from '@nestjs/typeorm';
 import BigNumber from 'bignumber.js';
 import { randomUUID } from 'crypto';
-import { I18nService } from 'nestjs-i18n';
 import { EntityManager, Repository } from 'typeorm';
 import { PaginationDto } from '../../../common/dto/pagination.dto';
-import { InventoryLotSchema } from './schemas/inventory-lot.schema';
-import { InventoryMovementSchema } from '../inventory-movements/schemas/inventory-movement.schema';
-import { LiquidationOfferSchema } from '../core-inventory/schemas/liquidation-offer.schema';
-import { ProductSchema } from '../products/schemas/product.schema';
-import { ProductUnitSchema } from '../product-units/schemas/product-unit.schema';
+import { InventoryLotEntity } from './entities/inventory-lot.entity';
+import { InventoryMovementEntity } from '../inventory-movements/entities/inventory-movement.entity';
+import { LiquidationOfferEntity } from '../core-inventory/entities/liquidation-offer.entity';
+import { ProductEntity } from '../products/entities/product.entity';
+import { ProductUnitEntity } from '../product-units/entities/product-unit.entity';
 import { applyWhitelistedWhere } from '../../../common/validators/query-filter.helper';
 import { CreateInventoryLotDto } from './dto/create-inventory-lot.dto';
 import { UpdateInventoryLotDto } from './dto/update-inventory-lot.dto';
@@ -22,28 +21,27 @@ import { UpdateInventoryLotDto } from './dto/update-inventory-lot.dto';
 @Injectable()
 export class InventoryLotsService {
   constructor(
-    @InjectRepository(InventoryLotSchema)
-    private readonly inventoryLotRepository: Repository<InventoryLotSchema>,
-    private readonly i18n: I18nService,
+    @InjectRepository(InventoryLotEntity)
+    private readonly inventoryLotRepository: Repository<InventoryLotEntity>,
   ) {}
 
   async create(
     idCompany: string,
     idUser: string,
     dto: CreateInventoryLotDto,
-  ): Promise<InventoryLotSchema> {
+  ): Promise<InventoryLotEntity> {
     const entryIso = dto.entryDate.slice(0, 10);
     const expirationIso = dto.expirationDate
       ? dto.expirationDate.slice(0, 10)
       : null;
 
     return this.inventoryLotRepository.manager.transaction(
-      async (manager: EntityManager): Promise<InventoryLotSchema> => {
-        const lotRepository = manager.getRepository(InventoryLotSchema);
-        const productRepository = manager.getRepository(ProductSchema);
-        const productUnitRepository = manager.getRepository(ProductUnitSchema);
+      async (manager: EntityManager): Promise<InventoryLotEntity> => {
+        const lotRepository = manager.getRepository(InventoryLotEntity);
+        const productRepository = manager.getRepository(ProductEntity);
+        const productUnitRepository = manager.getRepository(ProductUnitEntity);
         const movementRepository = manager.getRepository(
-          InventoryMovementSchema,
+          InventoryMovementEntity,
         );
 
         const product = await productRepository.findOne({
@@ -51,9 +49,7 @@ export class InventoryLotsService {
         });
         if (!product) {
           throw new NotFoundException(
-            this.i18n.translate('translate.product_not_found', {
-              args: { id: dto.idProduct },
-            }),
+            `No se encontró el producto con ID ${dto.idProduct}.`,
           );
         }
 
@@ -65,7 +61,7 @@ export class InventoryLotsService {
 
         if (expirationIso && expirationIso <= entryIso) {
           throw new BadRequestException(
-            this.i18n.translate('translate.lot_invalid_expiration_date'),
+            'La fecha de caducidad debe ser posterior a la fecha de ingreso.',
           );
         }
 
@@ -75,9 +71,7 @@ export class InventoryLotsService {
         });
         if (existingLot) {
           throw new ConflictException(
-            this.i18n.translate('translate.lot_code_already_exists', {
-              args: { lotCode },
-            }),
+            `Ya existe un lote registrado con el código ${lotCode}.`,
           );
         }
 
@@ -200,7 +194,7 @@ export class InventoryLotsService {
     return { data, total, page, limit };
   }
 
-  async findOne(idCompany: string, id: string): Promise<InventoryLotSchema> {
+  async findOne(idCompany: string, id: string): Promise<InventoryLotEntity> {
     const entity = await this.inventoryLotRepository.findOne({
       where: { id, idCompany },
       relations: {
@@ -211,7 +205,7 @@ export class InventoryLotsService {
     });
     if (!entity) {
       throw new NotFoundException(
-        this.i18n.translate('translate.lot_not_found', { args: { id } }),
+        `No se encontró el lote con ID ${id}.`,
       );
     }
     return entity;
@@ -221,7 +215,7 @@ export class InventoryLotsService {
     idCompany: string,
     id: string,
     dto: UpdateInventoryLotDto,
-  ): Promise<InventoryLotSchema> {
+  ): Promise<InventoryLotEntity> {
     const current = await this.findOne(idCompany, id);
     if (dto.expirationDate !== undefined) {
       const nextExp = dto.expirationDate
@@ -234,7 +228,7 @@ export class InventoryLotsService {
       }
       if (nextExp && nextExp <= current.entryDate.slice(0, 10)) {
         throw new BadRequestException(
-          this.i18n.translate('translate.lot_invalid_expiration_date'),
+          'La fecha de caducidad debe ser posterior a la fecha de ingreso.',
         );
       }
       current.expirationDate = nextExp;
@@ -256,12 +250,12 @@ export class InventoryLotsService {
     idCompany: string,
     idUser: string,
     id: string,
-  ): Promise<InventoryLotSchema> {
+  ): Promise<InventoryLotEntity> {
     return this.inventoryLotRepository.manager.transaction(
-      async (manager: EntityManager): Promise<InventoryLotSchema> => {
-        const lotRepo = manager.getRepository(InventoryLotSchema);
-        const movementRepo = manager.getRepository(InventoryMovementSchema);
-        const offerRepo = manager.getRepository(LiquidationOfferSchema);
+      async (manager: EntityManager): Promise<InventoryLotEntity> => {
+        const lotRepo = manager.getRepository(InventoryLotEntity);
+        const movementRepo = manager.getRepository(InventoryMovementEntity);
+        const offerRepo = manager.getRepository(LiquidationOfferEntity);
 
         const lot = await lotRepo.findOne({
           where: { id, idCompany },
@@ -270,7 +264,7 @@ export class InventoryLotsService {
         });
         if (!lot) {
           throw new NotFoundException(
-            this.i18n.translate('translate.lot_not_found', { args: { id } }),
+            `No se encontró el lote con ID ${id}.`,
           );
         }
         if (lot.isBlocked) {

@@ -11,7 +11,7 @@ import {
   PrimaryGeneratedColumn,
   UpdateDateColumn,
 } from 'typeorm';
-import { CompanySchema } from '../../../auth/schemas/company.schema';
+import { CompanyEntity } from '../../../auth/entities/company.entity';
 
 @Entity({
   name: 'category',
@@ -24,14 +24,14 @@ import { CompanySchema } from '../../../auth/schemas/company.schema';
 @Index('inventory_idx_category_active', ['isActive'])
 @Check('inventory_ck_category_code_not_empty', `btrim("code") <> ''`)
 @Check('inventory_ck_category_name_not_empty', `btrim("name") <> ''`)
-export class CategorySchema {
+export class CategoryEntity {
   @PrimaryGeneratedColumn('uuid', { name: 'id' })
   id: string;
 
   @Column({ name: 'idCompany', type: 'uuid', nullable: false })
   idCompany: string;
 
-  @ManyToOne(() => CompanySchema, {
+  @ManyToOne(() => CompanyEntity, {
     nullable: false,
     onDelete: 'RESTRICT',
     onUpdate: 'CASCADE',
@@ -41,7 +41,7 @@ export class CategorySchema {
     referencedColumnName: 'id',
     foreignKeyConstraintName: 'inventory_fk_category_company',
   })
-  company: CompanySchema;
+  company: CompanyEntity;
 
   @Column({ name: 'code', type: 'varchar', length: 50, nullable: false })
   code: string;
