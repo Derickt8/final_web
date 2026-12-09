@@ -19,9 +19,9 @@
     "start:dev:seed": "npm run check-node && cross-env ENVIRONMENT=development MODE=default npm run migration:run && npm run seed:run && cross-env ENVIRONMENT=development MODE=default nest start --watch",
     "start:prod": "npm run check-node && cross-env ENVIRONMENT=production MODE=default npm run migration:run && cross-env ENVIRONMENT=production MODE=default node dist/src/main",
     "typeorm": "ts-node ./node_modules/typeorm/cli",
-    "migration:run": "cross-env ENVIRONMENT=development MODE=default npm run ensure-schema && cross-env ENVIRONMENT=development MODE=default npm run typeorm migration:run -- -d config/typeorm.ts",
-    "migration:show": "cross-env ENVIRONMENT=development MODE=default npm run typeorm migration:show -- -d config/typeorm.ts",
-    "migration:revert": "cross-env ENVIRONMENT=development MODE=default npm run typeorm -- -d config/typeorm.ts migration:revert",
+    "migration:run": "cross-env ENVIRONMENT=development MODE=default npm run ensure-schema && cross-env ENVIRONMENT=development MODE=default npm run typeorm migration:run -- -d src/config/database.config.ts",
+    "migration:show": "cross-env ENVIRONMENT=development MODE=default npm run typeorm migration:show -- -d src/config/database.config.ts",
+    "migration:revert": "cross-env ENVIRONMENT=development MODE=default npm run typeorm -- -d src/config/database.config.ts migration:revert",
     "seed:run": "cross-env ENVIRONMENT=development MODE=default ts-node -r tsconfig-paths/register src/seed/run-seed.ts",
     "start:debug": "nest start --debug --watch",
     "lint": "eslint \"{src,apps,libs,test}/**/*.ts\""

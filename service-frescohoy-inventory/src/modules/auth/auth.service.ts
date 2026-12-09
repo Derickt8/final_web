@@ -1,10 +1,16 @@
-import { Injectable, UnauthorizedException } from '@nestjs/common';
+import {
+  ConflictException,
+  Injectable,
+  UnauthorizedException,
+} from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import { InjectRepository } from '@nestjs/typeorm';
 import * as bcrypt from 'bcryptjs';
 import { Repository } from 'typeorm';
+import { LoginDto } from './dto/login.dto';
+import { RegisterDto } from './dto/register.dto';
 import { UserEntity } from './entities/user.entity';
-import { SignInDto } from './dto/signin.dto';
+import type { AuthenticatedJwtUser } from './types/authenticated-user.type';
 
 @Injectable()
 export class AuthService {
@@ -14,17 +20,13 @@ export class AuthService {
     private readonly jwtService: JwtService,
   ) {}
 
-  async signIn(dto: SignInDto) {
-    const identifier = dto.identification.trim();
+  async login(dto: LoginDto) {
+    const email = dto.email.trim().toLowerCase();
     const user = await this.userRepository
       .createQueryBuilder('user')
-      .leftJoinAndSelect('user.company', 'company')
       .addSelect('user.passwordHash')
-      .where('user.isActive = true')
-      .andWhere(
-        '(user.identification = :identifier OR LOWER(user.email) = LOWER(:identifier))',
-        { identifier },
-      )
+      .where('user.email = :email', { email })
+      .andWhere('user.isActive = true')
       .getOne();
 
     if (!user) {
@@ -39,16 +41,35 @@ export class AuthService {
       throw new UnauthorizedException('Credenciales incorrectas');
     }
 
-    if (user.role === 'ADMIN' && (!user.company || !user.company.isActive)) {
-      throw new UnauthorizedException('La empresa asociada no está activa');
+    return this.buildAuthResponse(user);
+  }
+
+  async register(dto: RegisterDto) {
+    const email = dto.email.trim().toLowerCase();
+    const existing = await this.userRepository.findOneBy({ email });
+    if (existing) {
+      throw new ConflictException(`Ya existe un usuario con el correo ${email}`);
     }
 
-    const payload = {
+    const passwordHash = await bcrypt.hash(dto.password, 10);
+    const user = this.userRepository.create({
+      fullName: dto.fullName.trim(),
+      email,
+      passwordHash,
+      role: dto.role ?? 'CUSTOMER',
+      isActive: true,
+    });
+
+    const saved = await this.userRepository.save(user);
+    return this.buildAuthResponse(saved);
+  }
+
+  private async buildAuthResponse(user: UserEntity) {
+    const payload: AuthenticatedJwtUser = {
       sub: user.id,
-      idCompany: user.idCompany,
-      role: user.role,
       email: user.email,
-      identification: user.identification,
+      fullName: user.fullName,
+      role: user.role,
     };
 
     const accessToken = await this.jwtService.signAsync(payload);
@@ -57,38 +78,10 @@ export class AuthService {
       accessToken,
       user: {
         id: user.id,
-        sub: user.id,
-        username: user.email,
-        name: `${user.firstName} ${user.lastName}`.trim(),
-        firstName: user.firstName,
-        lastName: user.lastName,
+        fullName: user.fullName,
         email: user.email,
-        identification: user.identification,
-        isActive: user.isActive,
-        company: user.company
-          ? {
-              id: user.company.id,
-              code: user.company.code,
-              name: user.company.tradeName,
-              address: user.company.address,
-            }
-          : null,
+        role: user.role,
       },
-      application: {
-        id: 'app-frescohoy-inventory',
-        alias: dto.alias || 'frescohoy-web',
-        name: 'FrescoHoy · Calidad del día a mejor precio',
-      },
-      role: {
-        id: user.role,
-        name: user.role,
-        description:
-          user.role === 'ADMIN'
-            ? 'Administrador de Comercio'
-            : 'Cliente Comprador',
-      },
-      menu: [],
-      address: {},
     };
   }
 }

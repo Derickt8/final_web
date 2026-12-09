@@ -3,14 +3,7 @@ import { Client } from 'pg';
 import * as path from 'path';
 
 async function ensureSchema() {
-  const environment = process.env.ENVIRONMENT || 'development';
-  const isTesting = process.env.MODE === 'testing';
-  const folder = isTesting ? 'testing' : 'environment';
-  const file = isTesting
-    ? `.env.testing.${environment}`
-    : `.env.${environment}`;
-
-  dotenvConfig({ path: path.resolve(process.cwd(), 'config', folder, file) });
+  dotenvConfig({ path: path.resolve(process.cwd(), '.env') });
 
   const schema = process.env.POSTGRES_SCHEMA || 'inventory';
   if (!/^[a-zA-Z_][a-zA-Z0-9_]*$/.test(schema)) {
@@ -18,11 +11,11 @@ async function ensureSchema() {
   }
 
   const client = new Client({
-    host: process.env.POSTGRES_HOST,
-    port: Number(process.env.POSTGRES_PORT),
-    user: process.env.POSTGRES_USERNAME,
-    password: process.env.POSTGRES_PASSWORD,
-    database: process.env.POSTGRES_DB,
+    host: process.env.POSTGRES_HOST || 'localhost',
+    port: Number(process.env.POSTGRES_PORT || 5436),
+    user: process.env.POSTGRES_USERNAME || 'frescohoy_admin',
+    password: process.env.POSTGRES_PASSWORD || 'frescohoy_secret_2026',
+    database: process.env.POSTGRES_DB || 'frescohoy_db',
   });
 
   await client.connect();

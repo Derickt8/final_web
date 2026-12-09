@@ -1,35 +1,25 @@
 import { Module } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { TypeOrmModule } from '@nestjs/typeorm';
-import configurations from '../config/configurations';
 import { AppController } from './app.controller';
+import { IEnvironment } from './common/types/environment.type';
+import envConfig from './config/env.config';
 import { AuthModule } from './modules/auth/auth.module';
-import { CategoriesModule } from './modules/inventory/categories/categories.module';
-import { IEnvironment } from './common/interfaces/environment.interface';
-import { CoreInventoryModule } from './modules/inventory/core-inventory/core-inventory.module';
-import { InventoryLotsModule } from './modules/inventory/inventory-lots/inventory-lots.module';
-import { InventoryMovementsModule } from './modules/inventory/inventory-movements/inventory-movements.module';
-import { ProductUnitsModule } from './modules/inventory/product-units/product-units.module';
-import { ProductsModule } from './modules/inventory/products/products.module';
+import { CategoriesModule } from './modules/categories/categories.module';
+import { DiscountRulesModule } from './modules/discount-rules/discount-rules.module';
+import { InventoryModule } from './modules/inventory/inventory.module';
+import { PaymentMethodsModule } from './modules/payment-methods/payment-methods.module';
+import { ProductsModule } from './modules/products/products.module';
+import { SalesModule } from './modules/sales/sales.module';
+import { UnitsModule } from './modules/units/units.module';
 import { SeedModule } from './seed/seed.module';
-import { UnitsModule } from './modules/administration/unit/units.module';
 
 @Module({
   imports: [
     ConfigModule.forRoot({
-      envFilePath: (() => {
-        const envFileMapping: Record<string, string> = {
-          staging: 'config/environment/.env.staging',
-          development: 'config/environment/.env.development',
-          production: 'config/environment/.env.production',
-        };
-        const environment = process.env.ENVIRONMENT || 'development';
-        return (
-          envFileMapping[environment] || 'config/environment/.env.development'
-        );
-      })(),
+      envFilePath: '.env',
       isGlobal: true,
-      load: [configurations],
+      load: [envConfig],
     }),
     TypeOrmModule.forRootAsync({
       inject: [ConfigService],
@@ -47,7 +37,6 @@ import { UnitsModule } from './modules/administration/unit/units.module';
           database: db.database,
           schema: db.schema,
           entities: [__dirname + '/**/*.entity{.ts,.js}'],
-          migrations: ['dist/database/migrations/*.js'],
           synchronize: false,
           logging:
             process.env.ENVIRONMENT !== 'production'
@@ -59,11 +48,11 @@ import { UnitsModule } from './modules/administration/unit/units.module';
     AuthModule,
     CategoriesModule,
     UnitsModule,
+    PaymentMethodsModule,
     ProductsModule,
-    ProductUnitsModule,
-    InventoryLotsModule,
-    InventoryMovementsModule,
-    CoreInventoryModule,
+    InventoryModule,
+    DiscountRulesModule,
+    SalesModule,
     SeedModule,
   ],
   controllers: [AppController],

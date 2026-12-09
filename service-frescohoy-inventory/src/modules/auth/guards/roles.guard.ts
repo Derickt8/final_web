@@ -5,22 +5,12 @@ import {
   Injectable,
 } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
-import { Request } from 'express';
-import type { UserRole } from '../../../common/types/inventory.types';
 import { IS_PUBLIC_KEY } from '../decorators/public.decorator';
 import { ROLES_KEY } from '../decorators/roles.decorator';
-
-export type AuthenticatedJwtUser = {
-  sub: string;
-  idCompany: string | null;
-  role: UserRole;
-  email: string;
-  identification: string;
-};
-
-export type AuthenticatedRequest = Request & {
-  user: AuthenticatedJwtUser;
-};
+import type {
+  AuthenticatedRequest,
+  UserRole,
+} from '../types/authenticated-user.type';
 
 @Injectable()
 export class RolesGuard implements CanActivate {
@@ -48,12 +38,6 @@ export class RolesGuard implements CanActivate {
     if (!user || !requiredRoles.includes(user.role)) {
       throw new ForbiddenException(
         'Su rol no tiene permisos para ejecutar esta operación.',
-      );
-    }
-
-    if (user.role === 'ADMIN' && !user.idCompany) {
-      throw new ForbiddenException(
-        'El usuario administrador no tiene una empresa asignada.',
       );
     }
 

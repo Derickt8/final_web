@@ -1,110 +1,56 @@
-import {
-  BadRequestException,
-  INestApplication,
-  Logger,
-  ValidationPipe,
-} from '@nestjs/common';
+import { Logger, ValidationPipe } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { NestFactory } from '@nestjs/core';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
-import * as bodyParser from 'body-parser';
 import { AppModule } from './app.module';
-import { AllExceptionFilter } from './common/filters/http-exception.filter';
-import { TimeoutInterceptors } from './common/interceptors/timeout.interceptors';
-import { IEnvironment } from './common/interfaces/environment.interface';
+import { AllExceptionFilter } from './common/http/http-exception.filter';
+import { TimeoutInterceptors } from './common/http/timeout.interceptor';
+import { IEnvironment } from './common/types/environment.type';
 
 async function bootstrap() {
-  const logger = new Logger('FrescoHoy Inventory Backend');
-  const environment = process.env.ENVIRONMENT || 'development';
-  const app: INestApplication = await NestFactory.create(AppModule);
+  const logger = new Logger('FrescoHoy Backend');
+  const app = await NestFactory.create(AppModule);
 
   const configService = app.get(ConfigService);
   const setupApi = configService.get<IEnvironment>(
     'environments',
     {} as IEnvironment,
-  )?.api;
-
-  if (!setupApi?.port) {
-    throw new Error('API port is not configured');
-  }
-
-  const corsAllowedOrigins = setupApi.corsAllowedOrigins;
-  if (!Array.isArray(corsAllowedOrigins) || corsAllowedOrigins.length === 0) {
-    throw new Error(`CORS_ALLOWED_ORIGINS cannot be empty for ${environment}`);
-  }
-  if (corsAllowedOrigins.includes('*')) {
-    throw new Error('Wildcard (*) is not allowed in CORS_ALLOWED_ORIGINS');
-  }
-
-  const allowedCorsOrigins = corsAllowedOrigins
-    .filter((origin): origin is string => typeof origin === 'string')
-    .map((origin) => origin.trim())
-    .filter((origin) => origin.length > 0);
-
-  logger.log(`CORS allowed origins: ${allowedCorsOrigins.join(', ')}`);
-
-  app.use(bodyParser.json({ limit: '50mb' }));
-  app.use(bodyParser.urlencoded({ limit: '50mb', extended: true }));
+  ).api;
 
   app.enableCors({
-    origin: allowedCorsOrigins,
+    origin: setupApi.corsAllowedOrigins,
     methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
     allowedHeaders: ['Authorization', 'Content-Type', 'Accept'],
-    credentials: false,
-    maxAge: 86400,
   });
 
   app.useGlobalInterceptors(new TimeoutInterceptors(configService));
   app.useGlobalFilters(new AllExceptionFilter());
-
   app.useGlobalPipes(
     new ValidationPipe({
       transform: true,
       whitelist: true,
       forbidNonWhitelisted: true,
       transformOptions: { enableImplicitConversion: true },
-      exceptionFactory: (errors) => {
-        const messages = errors.map((err) => {
-          const constraints = err.constraints
-            ? Object.values(err.constraints)
-            : [];
-          return constraints[0] || 'Validation failed';
-        });
-        return new BadRequestException({
-          message: messages.length === 1 ? messages[0] : messages,
-          error: 'Bad Request',
-          statusCode: 400,
-        });
-      },
     }),
   );
 
-  const options = new DocumentBuilder()
-    .setTitle('FrescoHoy Inventory API')
+  const swaggerConfig = new DocumentBuilder()
+    .setTitle('FrescoHoy API')
     .setDescription(
-      'API transaccional de inventario perecedero por caducidad (FEFO) y rescate dinámico anti-merma FrescoHoy.',
+      'API de inventario, caducidad, reglas de descuento y ventas FrescoHoy.',
     )
     .setVersion('1.0.0')
     .addBearerAuth(
-      {
-        type: 'http',
-        scheme: 'bearer',
-        bearerFormat: 'JWT',
-        name: 'Authorization',
-        description: 'Ingresar token JWT',
-        in: 'header',
-      },
+      { type: 'http', scheme: 'bearer', bearerFormat: 'JWT' },
       'bearer',
     )
     .build();
 
-  const document = SwaggerModule.createDocument(app, options);
-  SwaggerModule.setup('api/docs', app, document, {
-    swaggerOptions: { filter: true },
-  });
+  const document = SwaggerModule.createDocument(app, swaggerConfig);
+  SwaggerModule.setup('api/docs', app, document);
 
   await app.listen(setupApi.port);
-  logger.log(`Application running in ${environment} on ${await app.getUrl()}`);
+  logger.log(`Backend corriendo en ${await app.getUrl()}/api/docs`);
 }
 
 void bootstrap();

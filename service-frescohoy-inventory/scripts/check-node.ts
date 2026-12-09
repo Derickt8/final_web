@@ -1,4 +1,4 @@
-import { readFileSync, rmSync } from 'fs';
+import { readFileSync } from 'fs';
 import { existsSync } from 'fs';
 import { join } from 'path';
 
@@ -29,9 +29,6 @@ function abortInstall(message: string) {
   console.error(
     `Usa ${CYAN}nvm use ${requiredMajor}${RESET} o descarga Node ${requiredMajor} desde ${CYAN}https://nodejs.org/${RESET}\n`,
   );
-  try {
-    rmSync('node_modules', { recursive: true, force: true });
-  } catch (_) {}
   process.exit(1);
 }
 
