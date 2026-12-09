@@ -1,13 +1,5 @@
-import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import {
-  IsEmail,
-  IsIn,
-  IsNotEmpty,
-  IsOptional,
-  IsString,
-  MinLength,
-} from 'class-validator';
-import type { UserRole } from '../types/authenticated-user.type';
+import { ApiProperty } from '@nestjs/swagger';
+import { IsEmail, IsNotEmpty, IsString, MinLength } from 'class-validator';
 
 export class RegisterDto {
   @ApiProperty({ example: 'Juan Pérez' })
@@ -23,9 +15,4 @@ export class RegisterDto {
   @IsString()
   @MinLength(6, { message: 'La contraseña debe tener al menos 6 caracteres' })
   password: string;
-
-  @ApiPropertyOptional({ enum: ['ADMIN', 'CUSTOMER'], default: 'CUSTOMER' })
-  @IsOptional()
-  @IsIn(['ADMIN', 'CUSTOMER'])
-  role?: UserRole;
 }

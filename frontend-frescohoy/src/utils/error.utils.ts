@@ -2,7 +2,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 
 export class ErrorUtils {
     static getErrorMessage(error: HttpErrorResponse | unknown): string {
-        if ((error as any)?.name === 'TimeoutError') {
+        if ((error as { name?: string } | null)?.name === 'TimeoutError') {
             return 'La solicitud tardó demasiado tiempo. Verifique su conexión.';
         }
 
@@ -39,7 +39,7 @@ export class ErrorUtils {
                 case 400:
                     return 'Solicitud inválida.';
                 case 401:
-                    return 'Identificación o contraseña incorrecta.';
+                    return 'Correo o contraseña incorrecta.';
                 case 403:
                     return 'No tiene permisos para realizar esta acción.';
                 case 404:

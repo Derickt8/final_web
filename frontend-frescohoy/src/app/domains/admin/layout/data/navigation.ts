@@ -13,132 +13,87 @@ export type NavigationItem = {
     disabled?: boolean;
     expanded?: boolean;
     activeOptions?: { exact: boolean } | IsActiveMatchOptions;
-}
+};
 
 export const NAVIGATION: NavigationItem[] = [
     {
-        id: 'administration',
-        label: 'Administración',
-        description: 'Realice la administración',
+        id: 'catalogs',
+        label: 'Catálogos',
+        description: 'Tablas base del sistema',
         roles: ['ADMIN'],
         children: [
             {
-                id: 'administration.menu',
-                label: 'Administración',
-                icon: 'settings',
+                id: 'catalogs.categories',
+                label: 'Categorías',
+                icon: 'tags',
+                route: '/categories',
                 roles: ['ADMIN'],
-                children: [
-                    {
-                        id: 'administration.param.unit',
-                        label: 'Unidades / Presentaciones',
-                        icon: 'scale',
-                        route: '/administration/unit/list-units',
-                        roles: ['ADMIN'],
-                    },
-                ],
             },
-        ],
-    },
-    {
-        id: 'inventory',
-        label: 'Inventario',
-        description: 'Administre productos y stock',
-        roles: ['ADMIN'],
-        children: [
             {
-                id: 'inventory.menu',
-                label: 'Inventario',
+                id: 'catalogs.units',
+                label: 'Unidades',
+                icon: 'scale',
+                route: '/units',
+                roles: ['ADMIN'],
+            },
+            {
+                id: 'catalogs.payment-methods',
+                label: 'Métodos de Pago',
+                icon: 'credit-card',
+                route: '/payment-methods',
+                roles: ['ADMIN'],
+            },
+            {
+                id: 'catalogs.products',
+                label: 'Productos',
                 icon: 'package',
+                route: '/products',
                 roles: ['ADMIN'],
-                children: [
-                    {
-                        id: 'inventory.category',
-                        label: 'Categorías',
-                        icon: 'tags',
-                        route: '/inventory/category/list-categories',
-                        roles: ['ADMIN'],
-                    },
-                    {
-                        id: 'inventory.products',
-                        label: 'Productos',
-                        icon: 'package',
-                        route: '/inventory/products/list-products',
-                        roles: ['ADMIN'],
-                    },
-                    {
-                        id: 'inventory.product-unit',
-                        label: 'Presentaciones de Producto',
-                        icon: 'ruler',
-                        route: '/inventory/product-unit/list-product-unit',
-                        roles: ['ADMIN'],
-                    },
-                    {
-                        id: 'inventory.monitor',
-                        label: 'Lotes y Vencimientos',
-                        icon: 'warehouse',
-                        route: '/inventory/monitor',
-                        roles: ['ADMIN'],
-                    },
-                    {
-                        id: 'inventory.dispatch',
-                        label: 'Salidas de Stock',
-                        icon: 'arrow-right-left',
-                        route: '/inventory/dispatch',
-                        roles: ['ADMIN'],
-                    },
-                    {
-                        id: 'inventory.movements',
-                        label: 'Movimientos',
-                        icon: 'clipboard-list',
-                        route: '/inventory/inventory-movement/list-inventory-movement',
-                        roles: ['ADMIN'],
-                    },
-                ],
             },
         ],
     },
     {
-        id: 'commercial',
-        label: 'Comercial',
-        description: 'Gestione ofertas y compras',
+        id: 'operations',
+        label: 'Operación',
+        description: 'Stock, reglas y ventas',
         roles: ['ADMIN', 'CUSTOMER'],
         children: [
             {
-                id: 'commercial.menu',
-                label: 'Ofertas y Ventas',
+                id: 'operations.inventory',
+                label: 'Inventario y Caducidad',
+                icon: 'warehouse',
+                route: '/inventory',
+                roles: ['ADMIN'],
+            },
+            {
+                id: 'operations.discount-rules',
+                label: 'Reglas de Descuento',
+                icon: 'percent',
+                route: '/discount-rules',
+                roles: ['ADMIN'],
+            },
+            {
+                id: 'operations.sales',
+                label: 'Ventas y Simulador',
                 icon: 'shopping-cart',
+                badge: 'FEFO',
+                route: '/sales',
                 roles: ['ADMIN', 'CUSTOMER'],
-                children: [
-                    {
-                        id: 'commercial.publishOffers',
-                        label: 'Publicar Ofertas',
-                        icon: 'tag',
-                        route: '/commercial/publish-offers',
-                        roles: ['ADMIN'],
-                    },
-                    {
-                        id: 'commercial.offerOrders',
-                        label: 'Pedidos de Ofertas',
-                        icon: 'clipboard-list',
-                        route: '/commercial/offer-orders',
-                        roles: ['ADMIN'],
-                    },
-                    {
-                        id: 'marketplace.offers',
-                        label: 'Comprar Ofertas',
-                        icon: 'leaf',
-                        badge: 'HOY',
-                        route: '/marketplace/offers',
-                        roles: ['CUSTOMER'],
-                    },
-                    {
-                        id: 'marketplace.rescues',
-                        label: 'Mis Compras',
-                        icon: 'shopping-bag',
-                        route: '/marketplace/my-rescues',
-                        roles: ['CUSTOMER'],
-                    },
-                ],
+            },
+        ],
+    },
+    {
+        id: 'security',
+        label: 'Seguridad',
+        description: 'Cuentas y roles',
+        roles: ['ADMIN'],
+        children: [
+            {
+                id: 'security.users',
+                label: 'Usuarios',
+                icon: 'users',
+                route: '/users',
+                roles: ['ADMIN'],
             },
         ],
     },

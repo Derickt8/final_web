@@ -11,8 +11,7 @@ import {
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { ChangeStatusDto } from '../../common/dto/change-status.dto';
 import { Roles } from '../auth/decorators/roles.decorator';
-import { CreateUnitDto } from './dto/create-unit.dto';
-import { UpdateUnitDto } from './dto/update-unit.dto';
+import { UnitDto } from './dto/unit.dto';
 import { UnitsService } from './units.service';
 
 @ApiBearerAuth('bearer')
@@ -24,7 +23,7 @@ export class UnitsController {
   @Roles('ADMIN')
   @Post()
   @ApiOperation({ summary: 'Crear una unidad o empaque' })
-  create(@Body() dto: CreateUnitDto) {
+  create(@Body() dto: UnitDto) {
     return this.unitsService.create(dto);
   }
 
@@ -45,7 +44,7 @@ export class UnitsController {
   @Roles('ADMIN')
   @Patch(':id')
   @ApiOperation({ summary: 'Actualizar unidad' })
-  update(@Param('id', ParseUUIDPipe) id: string, @Body() dto: UpdateUnitDto) {
+  update(@Param('id', ParseUUIDPipe) id: string, @Body() dto: UnitDto) {
     return this.unitsService.update(id, dto);
   }
 

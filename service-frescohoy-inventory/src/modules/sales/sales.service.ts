@@ -4,6 +4,7 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
+import BigNumber from 'bignumber.js';
 import { DataSource, Repository } from 'typeorm';
 import { DiscountRuleEntity } from '../discount-rules/entities/discount-rule.entity';
 import { InventoryEntity } from '../inventory/entities/inventory.entity';
@@ -63,8 +64,8 @@ export class SalesService {
       where: { isActive: true },
     });
 
-    let subtotal = 0;
-    let totalDiscount = 0;
+    let subtotal = new BigNumber(0);
+    let totalDiscount = new BigNumber(0);
     const previewItems: SalePreviewItem[] = [];
 
     for (const item of dto.items) {
@@ -94,15 +95,14 @@ export class SalesService {
         },
       );
 
-      const unitPrice = Number(inv.product.price);
-      const itemSubtotal = unitPrice * item.quantity;
-      const itemDiscount = Number(
-        (itemSubtotal * (discountPercent / 100)).toFixed(2),
+      const amounts = this.calculateLineAmounts(
+        inv.product.price,
+        item.quantity,
+        discountPercent,
       );
-      const lineTotal = Number((itemSubtotal - itemDiscount).toFixed(2));
 
-      subtotal += itemSubtotal;
-      totalDiscount += itemDiscount;
+      subtotal = subtotal.plus(amounts.itemSubtotal);
+      totalDiscount = totalDiscount.plus(amounts.itemDiscount);
 
       previewItems.push({
         inventoryId: inv.id,
@@ -110,20 +110,25 @@ export class SalesService {
         unitName: inv.product.unit.name,
         categoryName: inv.product.category.name,
         quantity: item.quantity,
-        unitPrice: unitPrice.toFixed(2),
+        unitPrice: amounts.unitPrice.toFixed(2),
         daysToExpire,
         discountPercent: discountPercent.toFixed(2),
-        discountApplied: itemDiscount.toFixed(2),
-        lineTotal: lineTotal.toFixed(2),
+        discountApplied: amounts.itemDiscount.toFixed(2),
+        lineTotal: amounts.lineTotal.toFixed(2),
         appliedRuleName,
       });
     }
+
+    const total = BigNumber.max(subtotal.minus(totalDiscount), 0).decimalPlaces(
+      2,
+      BigNumber.ROUND_HALF_UP,
+    );
 
     return {
       paymentMethod: { id: paymentMethod.id, name: paymentMethod.name },
       subtotal: subtotal.toFixed(2),
       totalDiscount: totalDiscount.toFixed(2),
-      total: (subtotal - totalDiscount).toFixed(2),
+      total: total.toFixed(2),
       items: previewItems,
     };
   }
@@ -145,8 +150,8 @@ export class SalesService {
 
       const rules = await ruleRepo.find({ where: { isActive: true } });
 
-      let subtotal = 0;
-      let totalDiscount = 0;
+      let subtotal = new BigNumber(0);
+      let totalDiscount = new BigNumber(0);
       const saleItems: Partial<SaleItemEntity>[] = [];
 
       for (const item of dto.items) {
@@ -178,15 +183,14 @@ export class SalesService {
           daysToExpire,
         });
 
-        const unitPrice = Number(inv.product.price);
-        const itemSubtotal = unitPrice * item.quantity;
-        const itemDiscount = Number(
-          (itemSubtotal * (discountPercent / 100)).toFixed(2),
+        const amounts = this.calculateLineAmounts(
+          inv.product.price,
+          item.quantity,
+          discountPercent,
         );
-        const lineTotal = Number((itemSubtotal - itemDiscount).toFixed(2));
 
-        subtotal += itemSubtotal;
-        totalDiscount += itemDiscount;
+        subtotal = subtotal.plus(amounts.itemSubtotal);
+        totalDiscount = totalDiscount.plus(amounts.itemDiscount);
 
         inv.stock -= item.quantity;
         await invRepo.save(inv);
@@ -194,19 +198,24 @@ export class SalesService {
         saleItems.push({
           inventoryId: inv.id,
           quantity: item.quantity,
-          unitPrice: unitPrice.toFixed(2),
+          unitPrice: amounts.unitPrice.toFixed(2),
           discountPercent: discountPercent.toFixed(2),
-          discountApplied: itemDiscount.toFixed(2),
-          lineTotal: lineTotal.toFixed(2),
+          discountApplied: amounts.itemDiscount.toFixed(2),
+          lineTotal: amounts.lineTotal.toFixed(2),
         });
       }
+
+      const total = BigNumber.max(
+        subtotal.minus(totalDiscount),
+        0,
+      ).decimalPlaces(2, BigNumber.ROUND_HALF_UP);
 
       const sale = saleRepo.create({
         paymentMethodId: paymentMethod.id,
         userId,
         subtotal: subtotal.toFixed(2),
         totalDiscount: totalDiscount.toFixed(2),
-        total: (subtotal - totalDiscount).toFixed(2),
+        total: total.toFixed(2),
         items: saleItems as SaleItemEntity[],
       });
 
@@ -260,6 +269,34 @@ export class SalesService {
     }
   }
 
+  private calculateLineAmounts(
+    rawUnitPrice: string,
+    quantity: number,
+    discountPercent: number,
+  ): {
+    unitPrice: BigNumber;
+    itemSubtotal: BigNumber;
+    itemDiscount: BigNumber;
+    lineTotal: BigNumber;
+  } {
+    const unitPrice = new BigNumber(rawUnitPrice).decimalPlaces(
+      2,
+      BigNumber.ROUND_HALF_UP,
+    );
+    const itemSubtotal = unitPrice
+      .times(quantity)
+      .decimalPlaces(2, BigNumber.ROUND_HALF_UP);
+    const itemDiscount = itemSubtotal
+      .times(new BigNumber(discountPercent).dividedBy(100))
+      .decimalPlaces(2, BigNumber.ROUND_HALF_UP);
+    const lineTotal = BigNumber.max(
+      itemSubtotal.minus(itemDiscount),
+      0,
+    ).decimalPlaces(2, BigNumber.ROUND_HALF_UP);
+
+    return { unitPrice, itemSubtotal, itemDiscount, lineTotal };
+  }
+
   private evaluateBestRule(
     rules: DiscountRuleEntity[],
     ctx: {
@@ -270,7 +307,7 @@ export class SalesService {
       daysToExpire: number | null;
     },
   ): { discountPercent: number; appliedRuleName: string | null } {
-    let bestPercent = 0;
+    let bestPercent = new BigNumber(0);
     let appliedRuleName: string | null = null;
 
     rules.forEach((rule) => {
@@ -296,13 +333,16 @@ export class SalesService {
         return;
       }
 
-      const percent = Number(rule.discountPercent);
-      if (percent > bestPercent) {
+      const percent = new BigNumber(rule.discountPercent);
+      if (percent.isGreaterThan(bestPercent)) {
         bestPercent = percent;
         appliedRuleName = rule.name;
       }
     });
 
-    return { discountPercent: bestPercent, appliedRuleName };
+    return {
+      discountPercent: bestPercent.toNumber(),
+      appliedRuleName,
+    };
   }
 }

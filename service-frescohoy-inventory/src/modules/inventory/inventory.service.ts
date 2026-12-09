@@ -6,8 +6,7 @@ import {
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { ProductEntity } from '../products/entities/product.entity';
-import { CreateInventoryDto } from './dto/create-inventory.dto';
-import { UpdateInventoryDto } from './dto/update-inventory.dto';
+import { InventoryDto } from './dto/inventory.dto';
 import { InventoryEntity } from './entities/inventory.entity';
 
 export type InventoryWithExpiry = InventoryEntity & {
@@ -23,7 +22,7 @@ export class InventoryService {
     private readonly productRepository: Repository<ProductEntity>,
   ) {}
 
-  async create(dto: CreateInventoryDto): Promise<InventoryWithExpiry> {
+  async create(dto: InventoryDto): Promise<InventoryWithExpiry> {
     const product = await this.productRepository.findOneBy({
       id: dto.productId,
     });
@@ -85,10 +84,7 @@ export class InventoryService {
     };
   }
 
-  async update(
-    id: string,
-    dto: UpdateInventoryDto,
-  ): Promise<InventoryWithExpiry> {
+  async update(id: string, dto: InventoryDto): Promise<InventoryWithExpiry> {
     const current = await this.inventoryRepository.findOne({
       where: { id },
       relations: { product: true },

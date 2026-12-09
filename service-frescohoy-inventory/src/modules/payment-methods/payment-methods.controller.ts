@@ -11,8 +11,7 @@ import {
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { ChangeStatusDto } from '../../common/dto/change-status.dto';
 import { Roles } from '../auth/decorators/roles.decorator';
-import { CreatePaymentMethodDto } from './dto/create-payment-method.dto';
-import { UpdatePaymentMethodDto } from './dto/update-payment-method.dto';
+import { PaymentMethodDto } from './dto/payment-method.dto';
 import { PaymentMethodsService } from './payment-methods.service';
 
 @ApiBearerAuth('bearer')
@@ -24,7 +23,7 @@ export class PaymentMethodsController {
   @Roles('ADMIN')
   @Post()
   @ApiOperation({ summary: 'Crear un método de pago' })
-  create(@Body() dto: CreatePaymentMethodDto) {
+  create(@Body() dto: PaymentMethodDto) {
     return this.paymentMethodsService.create(dto);
   }
 
@@ -47,7 +46,7 @@ export class PaymentMethodsController {
   @ApiOperation({ summary: 'Actualizar método de pago' })
   update(
     @Param('id', ParseUUIDPipe) id: string,
-    @Body() dto: UpdatePaymentMethodDto,
+    @Body() dto: PaymentMethodDto,
   ) {
     return this.paymentMethodsService.update(id, dto);
   }

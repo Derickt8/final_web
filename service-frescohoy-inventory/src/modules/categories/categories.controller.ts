@@ -12,8 +12,7 @@ import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { ChangeStatusDto } from '../../common/dto/change-status.dto';
 import { Roles } from '../auth/decorators/roles.decorator';
 import { CategoriesService } from './categories.service';
-import { CreateCategoryDto } from './dto/create-category.dto';
-import { UpdateCategoryDto } from './dto/update-category.dto';
+import { CategoryDto } from './dto/category.dto';
 
 @ApiBearerAuth('bearer')
 @ApiTags('Categories')
@@ -24,7 +23,7 @@ export class CategoriesController {
   @Roles('ADMIN')
   @Post()
   @ApiOperation({ summary: 'Crear una categoría' })
-  create(@Body() dto: CreateCategoryDto) {
+  create(@Body() dto: CategoryDto) {
     return this.categoriesService.create(dto);
   }
 
@@ -45,10 +44,7 @@ export class CategoriesController {
   @Roles('ADMIN')
   @Patch(':id')
   @ApiOperation({ summary: 'Actualizar categoría' })
-  update(
-    @Param('id', ParseUUIDPipe) id: string,
-    @Body() dto: UpdateCategoryDto,
-  ) {
+  update(@Param('id', ParseUUIDPipe) id: string, @Body() dto: CategoryDto) {
     return this.categoriesService.update(id, dto);
   }
 

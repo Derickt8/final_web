@@ -12,8 +12,7 @@ import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { ChangeStatusDto } from '../../common/dto/change-status.dto';
 import { Roles } from '../auth/decorators/roles.decorator';
 import { DiscountRulesService } from './discount-rules.service';
-import { CreateDiscountRuleDto } from './dto/create-discount-rule.dto';
-import { UpdateDiscountRuleDto } from './dto/update-discount-rule.dto';
+import { DiscountRuleDto } from './dto/discount-rule.dto';
 
 @ApiBearerAuth('bearer')
 @ApiTags('Discount Rules')
@@ -24,7 +23,7 @@ export class DiscountRulesController {
   @Roles('ADMIN')
   @Post()
   @ApiOperation({ summary: 'Crear una regla de descuento' })
-  create(@Body() dto: CreateDiscountRuleDto) {
+  create(@Body() dto: DiscountRuleDto) {
     return this.discountRulesService.create(dto);
   }
 
@@ -45,10 +44,7 @@ export class DiscountRulesController {
   @Roles('ADMIN')
   @Patch(':id')
   @ApiOperation({ summary: 'Actualizar regla de descuento' })
-  update(
-    @Param('id', ParseUUIDPipe) id: string,
-    @Body() dto: UpdateDiscountRuleDto,
-  ) {
+  update(@Param('id', ParseUUIDPipe) id: string, @Body() dto: DiscountRuleDto) {
     return this.discountRulesService.update(id, dto);
   }
 

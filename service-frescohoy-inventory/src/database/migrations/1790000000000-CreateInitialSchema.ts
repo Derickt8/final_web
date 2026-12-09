@@ -154,7 +154,9 @@ export class CreateInitialSchema1790000000000 implements MigrationInterface {
     await queryRunner.query(`DROP TABLE IF EXISTS "inventory"."discount_rule"`);
     await queryRunner.query(`DROP TABLE IF EXISTS "inventory"."inventory"`);
     await queryRunner.query(`DROP TABLE IF EXISTS "inventory"."product"`);
-    await queryRunner.query(`DROP TABLE IF EXISTS "inventory"."payment_method"`);
+    await queryRunner.query(
+      `DROP TABLE IF EXISTS "inventory"."payment_method"`,
+    );
     await queryRunner.query(`DROP TABLE IF EXISTS "inventory"."unit"`);
     await queryRunner.query(`DROP TABLE IF EXISTS "inventory"."category"`);
     await queryRunner.query(`DROP TABLE IF EXISTS "inventory"."user"`);

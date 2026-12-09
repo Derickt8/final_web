@@ -16,15 +16,10 @@ export function roleGuard(allowedRoles: readonly UserRole[]): CanActivateFn {
 
         const currentRole = sessionService.userRole;
         if (currentRole && allowedRoles.includes(currentRole)) {
-            if (currentRole === 'ADMIN' && !sessionService.companyId) {
-                return router.createUrlTree(['/auth/sign-in']);
-            }
             return true;
         }
 
-        const fallbackRoute = sessionService.isAdmin
-            ? '/inventory/monitor'
-            : '/marketplace/offers';
+        const fallbackRoute = sessionService.isAdmin ? '/inventory' : '/sales';
         return router.createUrlTree([fallbackRoute]);
     };
 }

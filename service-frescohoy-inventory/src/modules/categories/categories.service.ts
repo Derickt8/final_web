@@ -6,8 +6,7 @@ import {
 import { InjectRepository } from '@nestjs/typeorm';
 import { Not, Repository } from 'typeorm';
 import { ChangeStatusDto } from '../../common/dto/change-status.dto';
-import { CreateCategoryDto } from './dto/create-category.dto';
-import { UpdateCategoryDto } from './dto/update-category.dto';
+import { CategoryDto } from './dto/category.dto';
 import { CategoryEntity } from './entities/category.entity';
 
 @Injectable()
@@ -17,7 +16,7 @@ export class CategoriesService {
     private readonly categoryRepository: Repository<CategoryEntity>,
   ) {}
 
-  async create(dto: CreateCategoryDto): Promise<CategoryEntity> {
+  async create(dto: CategoryDto): Promise<CategoryEntity> {
     const name = dto.name.trim();
     const existing = await this.categoryRepository.findOneBy({ name });
     if (existing) {
@@ -39,7 +38,7 @@ export class CategoriesService {
     return category;
   }
 
-  async update(id: string, dto: UpdateCategoryDto): Promise<CategoryEntity> {
+  async update(id: string, dto: CategoryDto): Promise<CategoryEntity> {
     const category = await this.findOne(id);
     if (dto.name !== undefined) {
       const name = dto.name.trim();

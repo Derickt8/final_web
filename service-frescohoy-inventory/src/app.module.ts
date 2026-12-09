@@ -12,6 +12,7 @@ import { PaymentMethodsModule } from './modules/payment-methods/payment-methods.
 import { ProductsModule } from './modules/products/products.module';
 import { SalesModule } from './modules/sales/sales.module';
 import { UnitsModule } from './modules/units/units.module';
+import { UsersModule } from './modules/users/users.module';
 import { SeedModule } from './seed/seed.module';
 
 @Module({
@@ -46,6 +47,7 @@ import { SeedModule } from './seed/seed.module';
       },
     }),
     AuthModule,
+    UsersModule,
     CategoriesModule,
     UnitsModule,
     PaymentMethodsModule,

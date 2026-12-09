@@ -26,10 +26,13 @@ import { Theming } from '@/app/core/theming';
     ],
     template: `
         <button
-                type="button"
-                class="flex w-full cursor-pointer items-center gap-x-3 rounded-xl p-2 text-left transition-colors hover:bg-neutral-700/10 dark:hover:bg-neutral-300/10"
-                [matMenuTriggerFor]="userMenu">
-            <div class="flex size-9 shrink-0 items-center justify-center rounded-lg bg-emerald-100 text-sm font-bold text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300">
+            type="button"
+            class="flex w-full cursor-pointer items-center gap-x-3 rounded-xl p-2 text-left transition-colors hover:bg-neutral-700/10 dark:hover:bg-neutral-300/10"
+            [matMenuTriggerFor]="userMenu"
+        >
+            <div
+                class="flex size-9 shrink-0 items-center justify-center rounded-lg bg-emerald-100 text-sm font-bold text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300"
+            >
                 {{ initials() }}
             </div>
             <div class="flex min-w-0 flex-auto flex-col select-none">
@@ -40,21 +43,18 @@ import { Theming } from '@/app/core/theming';
                     {{ email() }}
                 </div>
             </div>
-            <mat-icon
-                    class="size-4 shrink-0"
-                    svgIcon="ellipsis-vertical">
-            </mat-icon>
+            <mat-icon class="size-4 shrink-0" svgIcon="ellipsis-vertical" />
         </button>
         <mat-menu
-                class="min-w-64"
-                xPosition="before"
-                yPosition="above"
-                #userMenu="matMenu">
-            <div
-                    class="flex items-center py-2"
-                    mat-menu-item
-                    disabled>
-                <div class="flex size-10 shrink-0 items-center justify-center rounded-lg bg-emerald-100 text-sm font-bold text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300">
+            class="min-w-64"
+            xPosition="before"
+            yPosition="above"
+            #userMenu="matMenu"
+        >
+            <div class="flex items-center py-2" mat-menu-item disabled>
+                <div
+                    class="flex size-10 shrink-0 items-center justify-center rounded-lg bg-emerald-100 text-sm font-bold text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300"
+                >
                     {{ initials() }}
                 </div>
                 <div class="ml-3 flex min-w-0 flex-auto flex-col select-none">
@@ -66,55 +66,48 @@ import { Theming } from '@/app/core/theming';
                     </div>
                 </div>
             </div>
-            <mat-divider></mat-divider>
-            @if (companyName()) {
-                <div class="px-4 py-3">
-                    <div class="text-[10px] font-bold uppercase tracking-wide text-gray-400">
-                        Comercio
-                    </div>
-                    <div class="mt-1 truncate text-sm font-medium text-gray-700 dark:text-gray-200">
-                        {{ companyName() }}
-                    </div>
+            <mat-divider />
+            <div class="px-4 py-3">
+                <div
+                    class="text-[10px] font-bold tracking-wide text-gray-400 uppercase"
+                >
+                    Rol
                 </div>
-            }
-            @if (roleName()) {
-                <div class="px-4 pb-3">
-                    <div class="text-[10px] font-bold uppercase tracking-wide text-gray-400">
-                        Rol
-                    </div>
-                    <div class="mt-1 truncate text-sm font-medium text-gray-700 dark:text-gray-200">
-                        {{ roleName() }}
-                    </div>
+                <div
+                    class="mt-1 truncate text-sm font-medium text-gray-700 dark:text-gray-200"
+                >
+                    {{ roleName() }}
                 </div>
-            }
-            <mat-divider></mat-divider>
+            </div>
+            <mat-divider />
             <button
-                    type="button"
-                    mat-menu-item
-                    [matMenuTriggerFor]="appearanceMenu">
-                <mat-icon svgIcon="sun-moon"></mat-icon>
+                type="button"
+                mat-menu-item
+                [matMenuTriggerFor]="appearanceMenu"
+            >
+                <mat-icon svgIcon="sun-moon" />
                 <span>Apariencia</span>
             </button>
-            <mat-divider></mat-divider>
-            <button
-                    type="button"
-                    mat-menu-item
-                    (click)="signOut()">
-                <mat-icon svgIcon="log-out"></mat-icon>
+            <mat-divider />
+            <button type="button" mat-menu-item (click)="signOut()">
+                <mat-icon svgIcon="log-out" />
                 <span>Cerrar sesión</span>
             </button>
         </mat-menu>
         <mat-menu #appearanceMenu="matMenu">
             @for (item of schemes; track item.value) {
                 <button
-                        type="button"
-                        mat-menu-item
-                        (click)="updateScheme(item.value)">
+                    type="button"
+                    mat-menu-item
+                    (click)="updateScheme(item.value)"
+                >
                     <mat-pseudo-checkbox
-                            appearance="minimal"
-                            class="mr-2"
-                            [state]="scheme() === item.value ? 'checked' : 'unchecked'">
-                    </mat-pseudo-checkbox>
+                        appearance="minimal"
+                        class="mr-2"
+                        [state]="
+                            scheme() === item.value ? 'checked' : 'unchecked'
+                        "
+                    />
                     <span>{{ item.label }}</span>
                 </button>
             }
@@ -126,56 +119,34 @@ export class UserMenuComponent {
     private readonly _sessionService = inject(SessionService);
     private readonly _authService = inject(AuthService);
     private readonly _router = inject(Router);
-    protected readonly currentSession = this._sessionService.session;
-    protected readonly currentUser = computed(
-        () => this.currentSession()?.user ?? null,
+    protected readonly currentUser = this._sessionService.userSignal;
+    protected readonly fullName = computed(
+        () => this.currentUser()?.fullName ?? 'Usuario FrescoHoy',
     );
-    protected readonly fullName = computed(() => {
-        const user = this.currentUser();
-        if (!user) {
-            return 'Usuario FrescoHoy';
-        }
-        const name = `${user.firstName ?? ''} ${user.lastName ?? ''}`.trim();
-        return name || user.username || 'Usuario FrescoHoy';
-    });
     protected readonly email = computed(
-        () => this.currentUser()?.email ?? 'usuario@frescohoy.ec',
+        () => this.currentUser()?.email ?? 'usuario@frescohoy.com',
     );
     protected readonly initials = computed(() => {
-        const user = this.currentUser();
-        if (!user) {
+        const parts = (this.currentUser()?.fullName ?? '')
+            .trim()
+            .split(/\s+/)
+            .filter(Boolean);
+        if (parts.length === 0) {
             return 'FH';
         }
-        const firstNameInitial = user.firstName?.charAt(0) ?? '';
-        const lastNameInitial = user.lastName?.charAt(0) ?? '';
-        return `${firstNameInitial}${lastNameInitial}`.toUpperCase() || 'FH';
+        return parts
+            .slice(0, 2)
+            .map((part) => part.charAt(0).toUpperCase())
+            .join('');
     });
-    protected readonly companyName = computed(
-        () =>
-            this.currentUser()?.company?.name ??
-            this.currentSession()?.application?.name ??
-            'FrescoHoy',
-    );
     protected readonly roleName = computed(
-        () => this.currentSession()?.role?.name ?? 'CUSTOMER',
+        () => this.currentUser()?.role ?? 'CUSTOMER',
     );
     protected readonly scheme = computed(() => this._theming.scheme());
-    protected readonly schemes: readonly {
-        label: string;
-        value: Scheme;
-    }[] = [
-        {
-            label: 'Claro',
-            value: 'light',
-        },
-        {
-            label: 'Oscuro',
-            value: 'dark',
-        },
-        {
-            label: 'Sistema',
-            value: 'system',
-        },
+    protected readonly schemes: readonly { label: string; value: Scheme }[] = [
+        { label: 'Claro', value: 'light' },
+        { label: 'Oscuro', value: 'dark' },
+        { label: 'Sistema', value: 'system' },
     ];
 
     protected updateScheme(scheme: Scheme): void {

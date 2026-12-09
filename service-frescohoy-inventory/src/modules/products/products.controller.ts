@@ -11,8 +11,7 @@ import {
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { ChangeStatusDto } from '../../common/dto/change-status.dto';
 import { Roles } from '../auth/decorators/roles.decorator';
-import { CreateProductDto } from './dto/create-product.dto';
-import { UpdateProductDto } from './dto/update-product.dto';
+import { ProductDto } from './dto/product.dto';
 import { ProductsService } from './products.service';
 
 @ApiBearerAuth('bearer')
@@ -24,7 +23,7 @@ export class ProductsController {
   @Roles('ADMIN')
   @Post()
   @ApiOperation({ summary: 'Crear un producto' })
-  create(@Body() dto: CreateProductDto) {
+  create(@Body() dto: ProductDto) {
     return this.productsService.create(dto);
   }
 
@@ -45,10 +44,7 @@ export class ProductsController {
   @Roles('ADMIN')
   @Patch(':id')
   @ApiOperation({ summary: 'Actualizar producto' })
-  update(
-    @Param('id', ParseUUIDPipe) id: string,
-    @Body() dto: UpdateProductDto,
-  ) {
+  update(@Param('id', ParseUUIDPipe) id: string, @Body() dto: ProductDto) {
     return this.productsService.update(id, dto);
   }
 

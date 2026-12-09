@@ -11,6 +11,10 @@ import { Reflector } from '@nestjs/core';
 import { ConfigService } from '@nestjs/config';
 import { IS_PUBLIC_KEY } from '../decorators/public.decorator';
 import { IEnvironment } from '../../../common/types/environment.type';
+import type {
+  AuthenticatedJwtUser,
+  AuthenticatedRequest,
+} from '../types/authenticated-user.type';
 
 @Injectable()
 export class JwtAuthGuard implements CanActivate {
@@ -30,7 +34,7 @@ export class JwtAuthGuard implements CanActivate {
     if (isPublic) {
       return true;
     }
-    const request = context.switchToHttp().getRequest<Request>();
+    const request = context.switchToHttp().getRequest<AuthenticatedRequest>();
     const token = this.extractTokenFromHeader(request);
     if (!token) {
       throw new UnauthorizedException('Token de autenticación requerido');
@@ -38,7 +42,10 @@ export class JwtAuthGuard implements CanActivate {
     try {
       const secret =
         this.configService.get<IEnvironment>('environments')?.jwt.secret;
-      request['user'] = await this.jwtService.verifyAsync(token, { secret });
+      request.user = await this.jwtService.verifyAsync<AuthenticatedJwtUser>(
+        token,
+        { secret },
+      );
       return true;
     } catch (error) {
       this.logger.warn(`Invalid JWT token: ${String(error)}`);

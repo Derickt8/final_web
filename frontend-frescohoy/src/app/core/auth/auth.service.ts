@@ -1,37 +1,42 @@
 import type { Observable } from 'rxjs';
-import { HttpClient, HttpErrorResponse } from '@angular/common/http';
+import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
-import { catchError, tap, throwError } from 'rxjs';
+import { tap } from 'rxjs';
 import { environment } from '@/environments/environment';
-import type { SignInCredentials, SignInResponse } from './auth.types';
+import type {
+    AuthResponse,
+    LoginPayload,
+    RegisterPayload,
+} from './auth.types';
 import { SessionService } from './session.service';
 
 @Injectable({
     providedIn: 'root',
 })
 export class AuthService {
-    private readonly _httpClient = inject(HttpClient);
+    private readonly _http = inject(HttpClient);
     private readonly _sessionService = inject(SessionService);
-    private readonly _apiUrl = `${environment.serviceSecurity}/auth`;
+    private readonly _apiUrl = `${environment.serviceInventory}/auth`;
 
-    signIn(credentials: SignInCredentials): Observable<SignInResponse> {
+    login(payload: LoginPayload): Observable<AuthResponse> {
         this._sessionService.clearSession();
-        const payload: SignInCredentials = {
-            identification: credentials.identification.trim(),
-            alias: credentials.alias,
-            password: credentials.password,
-        };
+        return this._http
+            .post<AuthResponse>(`${this._apiUrl}/login`, {
+                email: payload.email.trim().toLowerCase(),
+                password: payload.password,
+            })
+            .pipe(tap((response) => this._sessionService.setSession(response)));
+    }
 
-        return this._httpClient
-            .post<SignInResponse>(`${this._apiUrl}/signing`, payload)
-            .pipe(
-                tap((response) => {
-                    this._sessionService.setSession(response);
-                }),
-                catchError((error: HttpErrorResponse) => {
-                    return throwError(() => error);
-                }),
-            );
+    register(payload: RegisterPayload): Observable<AuthResponse> {
+        this._sessionService.clearSession();
+        return this._http
+            .post<AuthResponse>(`${this._apiUrl}/register`, {
+                fullName: payload.fullName.trim(),
+                email: payload.email.trim().toLowerCase(),
+                password: payload.password,
+            })
+            .pipe(tap((response) => this._sessionService.setSession(response)));
     }
 
     signOut(): void {

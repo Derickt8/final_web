@@ -1,7 +1,7 @@
 import { Injectable, Logger } from '@nestjs/common';
 import * as bcrypt from 'bcryptjs';
 import { DataSource } from 'typeorm';
-import { UserEntity } from '../modules/auth/entities/user.entity';
+import { UserEntity } from '../modules/users/entities/user.entity';
 import { CategoryEntity } from '../modules/categories/entities/category.entity';
 import { DiscountRuleEntity } from '../modules/discount-rules/entities/discount-rule.entity';
 import { InventoryEntity } from '../modules/inventory/entities/inventory.entity';
@@ -28,8 +28,16 @@ export class SeedService {
       const ruleRepo = manager.getRepository(DiscountRuleEntity);
 
       if (reset) {
-        await manager.getRepository(SaleItemEntity).createQueryBuilder().delete().execute();
-        await manager.getRepository(SaleEntity).createQueryBuilder().delete().execute();
+        await manager
+          .getRepository(SaleItemEntity)
+          .createQueryBuilder()
+          .delete()
+          .execute();
+        await manager
+          .getRepository(SaleEntity)
+          .createQueryBuilder()
+          .delete()
+          .execute();
         await ruleRepo.createQueryBuilder().delete().execute();
         await inventoryRepo.createQueryBuilder().delete().execute();
         await productRepo.createQueryBuilder().delete().execute();

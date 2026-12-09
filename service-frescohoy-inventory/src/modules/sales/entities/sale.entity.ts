@@ -7,7 +7,7 @@ import {
   OneToMany,
   PrimaryGeneratedColumn,
 } from 'typeorm';
-import { UserEntity } from '../../auth/entities/user.entity';
+import { UserEntity } from '../../users/entities/user.entity';
 import { PaymentMethodEntity } from '../../payment-methods/entities/payment-method.entity';
 import { SaleItemEntity } from './sale-item.entity';
 

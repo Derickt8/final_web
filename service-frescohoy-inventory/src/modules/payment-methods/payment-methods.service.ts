@@ -6,8 +6,7 @@ import {
 import { InjectRepository } from '@nestjs/typeorm';
 import { Not, Repository } from 'typeorm';
 import { ChangeStatusDto } from '../../common/dto/change-status.dto';
-import { CreatePaymentMethodDto } from './dto/create-payment-method.dto';
-import { UpdatePaymentMethodDto } from './dto/update-payment-method.dto';
+import { PaymentMethodDto } from './dto/payment-method.dto';
 import { PaymentMethodEntity } from './entities/payment-method.entity';
 
 @Injectable()
@@ -17,7 +16,7 @@ export class PaymentMethodsService {
     private readonly paymentMethodRepository: Repository<PaymentMethodEntity>,
   ) {}
 
-  async create(dto: CreatePaymentMethodDto): Promise<PaymentMethodEntity> {
+  async create(dto: PaymentMethodDto): Promise<PaymentMethodEntity> {
     const name = dto.name.trim();
     const existing = await this.paymentMethodRepository.findOneBy({ name });
     if (existing) {
@@ -46,7 +45,7 @@ export class PaymentMethodsService {
 
   async update(
     id: string,
-    dto: UpdatePaymentMethodDto,
+    dto: PaymentMethodDto,
   ): Promise<PaymentMethodEntity> {
     const method = await this.findOne(id);
     if (dto.name !== undefined) {

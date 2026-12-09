@@ -4,12 +4,12 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
+import BigNumber from 'bignumber.js';
 import { Repository } from 'typeorm';
 import { ChangeStatusDto } from '../../common/dto/change-status.dto';
 import { CategoryEntity } from '../categories/entities/category.entity';
 import { UnitEntity } from '../units/entities/unit.entity';
-import { CreateProductDto } from './dto/create-product.dto';
-import { UpdateProductDto } from './dto/update-product.dto';
+import { ProductDto } from './dto/product.dto';
 import { ProductEntity } from './entities/product.entity';
 
 @Injectable()
@@ -23,13 +23,15 @@ export class ProductsService {
     private readonly unitRepository: Repository<UnitEntity>,
   ) {}
 
-  async create(dto: CreateProductDto): Promise<ProductEntity> {
+  async create(dto: ProductDto): Promise<ProductEntity> {
     await this.ensureRelationsExist(dto.categoryId, dto.unitId);
 
     const product = this.productRepository.create({
       name: dto.name.trim(),
       description: dto.description?.trim() || null,
-      price: Number(dto.price).toFixed(2),
+      price: new BigNumber(dto.price)
+        .decimalPlaces(2, BigNumber.ROUND_HALF_UP)
+        .toFixed(2),
       isPerishable: dto.isPerishable ?? true,
       categoryId: dto.categoryId,
       unitId: dto.unitId,
@@ -58,7 +60,7 @@ export class ProductsService {
     return product;
   }
 
-  async update(id: string, dto: UpdateProductDto): Promise<ProductEntity> {
+  async update(id: string, dto: ProductDto): Promise<ProductEntity> {
     const product = await this.findOne(id);
     await this.ensureRelationsExist(dto.categoryId, dto.unitId);
 
@@ -66,7 +68,11 @@ export class ProductsService {
     if (dto.description !== undefined) {
       product.description = dto.description?.trim() || null;
     }
-    if (dto.price !== undefined) product.price = Number(dto.price).toFixed(2);
+    if (dto.price !== undefined) {
+      product.price = new BigNumber(dto.price)
+        .decimalPlaces(2, BigNumber.ROUND_HALF_UP)
+        .toFixed(2);
+    }
     if (dto.isPerishable !== undefined) product.isPerishable = dto.isPerishable;
     if (dto.categoryId !== undefined) product.categoryId = dto.categoryId;
     if (dto.unitId !== undefined) product.unitId = dto.unitId;

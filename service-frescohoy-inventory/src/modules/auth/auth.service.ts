@@ -1,33 +1,23 @@
-import {
-  ConflictException,
-  Injectable,
-  UnauthorizedException,
-} from '@nestjs/common';
+import { Injectable, UnauthorizedException } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
-import { InjectRepository } from '@nestjs/typeorm';
 import * as bcrypt from 'bcryptjs';
-import { Repository } from 'typeorm';
+import { UserEntity } from '../users/entities/user.entity';
+import { UsersService } from '../users/users.service';
 import { LoginDto } from './dto/login.dto';
 import { RegisterDto } from './dto/register.dto';
-import { UserEntity } from './entities/user.entity';
 import type { AuthenticatedJwtUser } from './types/authenticated-user.type';
 
 @Injectable()
 export class AuthService {
   constructor(
-    @InjectRepository(UserEntity)
-    private readonly userRepository: Repository<UserEntity>,
+    private readonly usersService: UsersService,
     private readonly jwtService: JwtService,
   ) {}
 
   async login(dto: LoginDto) {
-    const email = dto.email.trim().toLowerCase();
-    const user = await this.userRepository
-      .createQueryBuilder('user')
-      .addSelect('user.passwordHash')
-      .where('user.email = :email', { email })
-      .andWhere('user.isActive = true')
-      .getOne();
+    const user = await this.usersService.findActiveByEmailWithPassword(
+      dto.email,
+    );
 
     if (!user) {
       throw new UnauthorizedException('Credenciales incorrectas');
@@ -45,22 +35,12 @@ export class AuthService {
   }
 
   async register(dto: RegisterDto) {
-    const email = dto.email.trim().toLowerCase();
-    const existing = await this.userRepository.findOneBy({ email });
-    if (existing) {
-      throw new ConflictException(`Ya existe un usuario con el correo ${email}`);
-    }
-
-    const passwordHash = await bcrypt.hash(dto.password, 10);
-    const user = this.userRepository.create({
-      fullName: dto.fullName.trim(),
-      email,
-      passwordHash,
-      role: dto.role ?? 'CUSTOMER',
-      isActive: true,
+    const saved = await this.usersService.create({
+      fullName: dto.fullName,
+      email: dto.email,
+      password: dto.password,
+      role: 'CUSTOMER',
     });
-
-    const saved = await this.userRepository.save(user);
     return this.buildAuthResponse(saved);
   }
 

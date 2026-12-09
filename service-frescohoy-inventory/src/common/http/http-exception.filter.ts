@@ -7,6 +7,7 @@ import {
   Logger,
 } from '@nestjs/common';
 import type { Request, Response } from 'express';
+import { QueryFailedError } from 'typeorm';
 
 @Catch()
 export class AllExceptionFilter implements ExceptionFilter {
@@ -16,21 +17,35 @@ export class AllExceptionFilter implements ExceptionFilter {
     const ctx = host.switchToHttp();
     const response = ctx.getResponse<Response>();
     const request = ctx.getRequest<Request>();
-    const status =
-      exception instanceof HttpException
-        ? exception.getStatus()
-        : HttpStatus.INTERNAL_SERVER_ERROR;
-
+    let status = HttpStatus.INTERNAL_SERVER_ERROR;
     let errorResponse: unknown = {
       message: 'Internal server error',
     };
 
     if (exception instanceof HttpException) {
+      status = exception.getStatus();
       const errorResponseOption = exception.getResponse();
       errorResponse =
         typeof errorResponseOption === 'string'
           ? { message: errorResponseOption }
           : errorResponseOption;
+    } else if (exception instanceof QueryFailedError) {
+      const code = (exception.driverError as { code?: string } | undefined)
+        ?.code;
+      if (code === '23503' || code === '23001') {
+        status = HttpStatus.CONFLICT;
+        errorResponse = {
+          message:
+            'No se puede eliminar o modificar el registro porque está siendo utilizado por otros registros.',
+        };
+      } else if (code === '23505') {
+        status = HttpStatus.CONFLICT;
+        errorResponse = {
+          message: 'Ya existe un registro con ese valor único.',
+        };
+      } else {
+        errorResponse = { message: exception.message, status };
+      }
     } else if (exception instanceof Error) {
       errorResponse = { message: exception.message, status };
     } else {

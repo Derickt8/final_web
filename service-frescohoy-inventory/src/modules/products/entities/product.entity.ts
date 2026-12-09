@@ -32,7 +32,10 @@ export class ProductEntity {
   @Column({ name: 'category_id', type: 'uuid' })
   categoryId: string;
 
-  @ManyToOne(() => CategoryEntity, { onDelete: 'RESTRICT', onUpdate: 'CASCADE' })
+  @ManyToOne(() => CategoryEntity, {
+    onDelete: 'RESTRICT',
+    onUpdate: 'CASCADE',
+  })
   @JoinColumn({ name: 'category_id' })
   category: CategoryEntity;
 

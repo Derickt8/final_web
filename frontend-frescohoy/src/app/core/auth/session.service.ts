@@ -2,10 +2,9 @@ import { inject, Injectable, signal } from '@angular/core';
 import { jwtDecode } from 'jwt-decode';
 import { LocalStorage } from '@/app/core/local-storage';
 import type {
+    AuthResponse,
     JwtPayload,
-    SessionData,
     SessionUser,
-    SignInResponse,
     UserRole,
 } from './auth.types';
 
@@ -15,40 +14,34 @@ import type {
 export class SessionService {
     private readonly _localStorage = inject(LocalStorage);
     private readonly accessTokenKey = 'frescohoy_access_token';
-    private readonly sessionKey = 'frescohoy_session';
-    private readonly _session = signal<SessionData | null>(
-        this.loadSessionFromStorage(),
+    private readonly userKey = 'frescohoy_user';
+    private readonly _user = signal<SessionUser | null>(
+        this.loadUserFromStorage(),
     );
 
-    readonly session = this._session.asReadonly();
+    readonly userSignal = this._user.asReadonly();
 
     get accessToken(): string | null {
         return this._localStorage.getItem(this.accessTokenKey);
     }
 
     get user(): SessionUser | null {
-        return this._session()?.user ?? null;
-    }
-
-    get companyId(): string | null {
-        return this._session()?.user?.company?.id ?? null;
+        return this._user();
     }
 
     get userRole(): UserRole | null {
-        return this._session()?.role?.name ?? null;
+        return this._user()?.role ?? null;
     }
 
     get isAdmin(): boolean {
-        return this.userRole === 'ADMIN' && !!this.companyId;
+        return this.userRole === 'ADMIN';
     }
 
     get isTokenExpired(): boolean {
         const token = this.accessToken;
-
         if (!token) {
             return true;
         }
-
         try {
             const decoded = jwtDecode<JwtPayload>(token);
             const now = Math.floor(Date.now() / 1000);
@@ -59,44 +52,35 @@ export class SessionService {
     }
 
     get isAuthenticated(): boolean {
-        return (
-            !!this.accessToken &&
-            !!this._session() &&
-            !this.isTokenExpired
-        );
+        return !!this.accessToken && !!this._user() && !this.isTokenExpired;
     }
 
-    setSession(response: SignInResponse): void {
-        const session: SessionData = {
-            user: response.user,
-            application: response.application,
-            role: response.role,
-            menu: response.menu ?? [],
-            address: response.address ?? {},
-        };
-
+    setSession(response: AuthResponse): void {
         this._localStorage.setItem(this.accessTokenKey, response.accessToken);
-        this._localStorage.setItem(this.sessionKey, JSON.stringify(session));
-        this._session.set(session);
+        this._localStorage.setItem(this.userKey, JSON.stringify(response.user));
+        this._user.set(response.user);
     }
 
     clearSession(): void {
         this._localStorage.removeItem(this.accessTokenKey);
-        this._localStorage.removeItem(this.sessionKey);
-        this._session.set(null);
+        this._localStorage.removeItem(this.userKey);
+        this._user.set(null);
     }
 
-    private loadSessionFromStorage(): SessionData | null {
-        const value = this._localStorage.getItem(this.sessionKey);
-
+    private loadUserFromStorage(): SessionUser | null {
+        const value = this._localStorage.getItem(this.userKey);
         if (!value) {
             return null;
         }
-
         try {
-            return JSON.parse(value) as SessionData;
+            const parsed = JSON.parse(value) as Partial<SessionUser>;
+            if (!parsed?.id || !parsed?.email || !parsed?.role) {
+                this._localStorage.removeItem(this.userKey);
+                return null;
+            }
+            return parsed as SessionUser;
         } catch {
-            this._localStorage.removeItem(this.sessionKey);
+            this._localStorage.removeItem(this.userKey);
             return null;
         }
     }

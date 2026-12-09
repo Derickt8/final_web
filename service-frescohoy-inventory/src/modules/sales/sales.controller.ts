@@ -31,7 +31,8 @@ export class SalesController {
   @Roles('ADMIN', 'CUSTOMER')
   @Post()
   @ApiOperation({
-    summary: 'Registrar una venta, aplicar reglas de descuento y descontar stock',
+    summary:
+      'Registrar una venta, aplicar reglas de descuento y descontar stock',
   })
   createSale(
     @Body() dto: CreateSaleDto,

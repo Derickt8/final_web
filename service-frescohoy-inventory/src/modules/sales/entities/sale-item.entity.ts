@@ -42,7 +42,12 @@ export class SaleItemEntity {
   @Column({ name: 'discount_percent', type: 'decimal', precision: 5, scale: 2 })
   discountPercent: string;
 
-  @Column({ name: 'discount_applied', type: 'decimal', precision: 12, scale: 2 })
+  @Column({
+    name: 'discount_applied',
+    type: 'decimal',
+    precision: 12,
+    scale: 2,
+  })
   discountApplied: string;
 
   @Column({ name: 'line_total', type: 'decimal', precision: 12, scale: 2 })

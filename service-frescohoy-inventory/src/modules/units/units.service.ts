@@ -6,8 +6,7 @@ import {
 import { InjectRepository } from '@nestjs/typeorm';
 import { Not, Repository } from 'typeorm';
 import { ChangeStatusDto } from '../../common/dto/change-status.dto';
-import { CreateUnitDto } from './dto/create-unit.dto';
-import { UpdateUnitDto } from './dto/update-unit.dto';
+import { UnitDto } from './dto/unit.dto';
 import { UnitEntity } from './entities/unit.entity';
 
 @Injectable()
@@ -17,7 +16,7 @@ export class UnitsService {
     private readonly unitRepository: Repository<UnitEntity>,
   ) {}
 
-  async create(dto: CreateUnitDto): Promise<UnitEntity> {
+  async create(dto: UnitDto): Promise<UnitEntity> {
     const name = dto.name.trim();
     const existing = await this.unitRepository.findOneBy({ name });
     if (existing) {
@@ -39,7 +38,7 @@ export class UnitsService {
     return unit;
   }
 
-  async update(id: string, dto: UpdateUnitDto): Promise<UnitEntity> {
+  async update(id: string, dto: UnitDto): Promise<UnitEntity> {
     const unit = await this.findOne(id);
     if (dto.name !== undefined) {
       const name = dto.name.trim();

@@ -4,13 +4,13 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
+import BigNumber from 'bignumber.js';
 import { Repository } from 'typeorm';
 import { ChangeStatusDto } from '../../common/dto/change-status.dto';
 import { CategoryEntity } from '../categories/entities/category.entity';
 import { PaymentMethodEntity } from '../payment-methods/entities/payment-method.entity';
 import { UnitEntity } from '../units/entities/unit.entity';
-import { CreateDiscountRuleDto } from './dto/create-discount-rule.dto';
-import { UpdateDiscountRuleDto } from './dto/update-discount-rule.dto';
+import { DiscountRuleDto } from './dto/discount-rule.dto';
 import { DiscountRuleEntity } from './entities/discount-rule.entity';
 
 @Injectable()
@@ -26,12 +26,14 @@ export class DiscountRulesService {
     private readonly paymentMethodRepository: Repository<PaymentMethodEntity>,
   ) {}
 
-  async create(dto: CreateDiscountRuleDto): Promise<DiscountRuleEntity> {
+  async create(dto: DiscountRuleDto): Promise<DiscountRuleEntity> {
     await this.ensureOptionalRelationsExist(dto);
 
     const rule = this.ruleRepository.create({
       name: dto.name.trim(),
-      discountPercent: Number(dto.discountPercent).toFixed(2),
+      discountPercent: new BigNumber(dto.discountPercent)
+        .decimalPlaces(2, BigNumber.ROUND_HALF_UP)
+        .toFixed(2),
       categoryId: dto.categoryId ?? null,
       unitId: dto.unitId ?? null,
       paymentMethodId: dto.paymentMethodId ?? null,
@@ -64,16 +66,15 @@ export class DiscountRulesService {
     return rule;
   }
 
-  async update(
-    id: string,
-    dto: UpdateDiscountRuleDto,
-  ): Promise<DiscountRuleEntity> {
+  async update(id: string, dto: DiscountRuleDto): Promise<DiscountRuleEntity> {
     const rule = await this.findOne(id);
     await this.ensureOptionalRelationsExist(dto);
 
     if (dto.name !== undefined) rule.name = dto.name.trim();
     if (dto.discountPercent !== undefined) {
-      rule.discountPercent = Number(dto.discountPercent).toFixed(2);
+      rule.discountPercent = new BigNumber(dto.discountPercent)
+        .decimalPlaces(2, BigNumber.ROUND_HALF_UP)
+        .toFixed(2);
     }
     if (dto.categoryId !== undefined) rule.categoryId = dto.categoryId ?? null;
     if (dto.unitId !== undefined) rule.unitId = dto.unitId ?? null;
@@ -107,7 +108,7 @@ export class DiscountRulesService {
   }
 
   private async ensureOptionalRelationsExist(
-    dto: Partial<CreateDiscountRuleDto>,
+    dto: Partial<DiscountRuleDto>,
   ): Promise<void> {
     if (dto.categoryId) {
       const exists = await this.categoryRepository.findOneBy({

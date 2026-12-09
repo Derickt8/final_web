@@ -158,8 +158,7 @@ export class Navigation {
     );
     protected readonly navigation = computed<NavigationItem[]>(() => {
         this.navigationEnd();
-        const currentRole =
-            this._sessionService.session()?.role?.name ?? 'CUSTOMER';
+        const currentRole = this._sessionService.user?.role ?? 'CUSTOMER';
         const filtered = this.filterNavigationByRole(NAVIGATION, currentRole);
         return this.expandActiveRoute(filtered);
     });

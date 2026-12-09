@@ -10,8 +10,7 @@ import {
 } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { Roles } from '../auth/decorators/roles.decorator';
-import { CreateInventoryDto } from './dto/create-inventory.dto';
-import { UpdateInventoryDto } from './dto/update-inventory.dto';
+import { InventoryDto } from './dto/inventory.dto';
 import { InventoryService } from './inventory.service';
 
 @ApiBearerAuth('bearer')
@@ -23,7 +22,7 @@ export class InventoryController {
   @Roles('ADMIN')
   @Post()
   @ApiOperation({ summary: 'Registrar stock de un producto en inventario' })
-  create(@Body() dto: CreateInventoryDto) {
+  create(@Body() dto: InventoryDto) {
     return this.inventoryService.create(dto);
   }
 
@@ -46,10 +45,7 @@ export class InventoryController {
   @Roles('ADMIN')
   @Patch(':id')
   @ApiOperation({ summary: 'Actualizar stock o fecha de caducidad' })
-  update(
-    @Param('id', ParseUUIDPipe) id: string,
-    @Body() dto: UpdateInventoryDto,
-  ) {
+  update(@Param('id', ParseUUIDPipe) id: string, @Body() dto: InventoryDto) {
     return this.inventoryService.update(id, dto);
   }
 
