@@ -18,47 +18,44 @@ export const routes: Routes = [
             {
                 path: 'categories',
                 canActivate: [roleGuard(['ADMIN'])],
-                loadComponent: () =>
-                    import('@/app/domains/categories/categories.page'),
+                loadChildren: () => import('@/app/domains/categories/routes'),
             },
             {
                 path: 'units',
                 canActivate: [roleGuard(['ADMIN'])],
-                loadComponent: () => import('@/app/domains/units/units.page'),
+                loadChildren: () => import('@/app/domains/units/routes'),
             },
             {
                 path: 'payment-methods',
                 canActivate: [roleGuard(['ADMIN'])],
-                loadComponent: () =>
-                    import('@/app/domains/payment-methods/payment-methods.page'),
+                loadChildren: () =>
+                    import('@/app/domains/payment-methods/routes'),
             },
             {
                 path: 'products',
                 canActivate: [roleGuard(['ADMIN'])],
-                loadComponent: () =>
-                    import('@/app/domains/products/products.page'),
+                loadChildren: () => import('@/app/domains/products/routes'),
             },
             {
                 path: 'inventory',
                 canActivate: [roleGuard(['ADMIN'])],
-                loadComponent: () =>
-                    import('@/app/domains/inventory/inventory.page'),
+                loadChildren: () => import('@/app/domains/inventory/routes'),
             },
             {
                 path: 'discount-rules',
                 canActivate: [roleGuard(['ADMIN'])],
-                loadComponent: () =>
-                    import('@/app/domains/discount-rules/discount-rules.page'),
+                loadChildren: () =>
+                    import('@/app/domains/discount-rules/routes'),
             },
             {
                 path: 'sales',
                 canActivate: [roleGuard(['ADMIN', 'CUSTOMER'])],
-                loadComponent: () => import('@/app/domains/sales/sales.page'),
+                loadChildren: () => import('@/app/domains/sales/routes'),
             },
             {
                 path: 'users',
                 canActivate: [roleGuard(['ADMIN'])],
-                loadComponent: () => import('@/app/domains/users/users.page'),
+                loadChildren: () => import('@/app/domains/users/routes'),
             },
             {
                 path: '',

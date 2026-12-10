@@ -1,0 +1,20 @@
+<button
+    matIconButton
+    [matMenuTriggerFor]="schemeMenu"
+    aria-label="Cambiar tema de apariencia"
+>
+    <mat-icon svgIcon="sun-moon" />
+</button>
+<mat-menu #schemeMenu>
+    @for (item of schemes; track item.value) {
+        <button mat-menu-item (click)="updateScheme(item.value)">
+            <span class="flex items-center gap-x-1">
+                <span class="flex-auto">{{ item.label }}</span>
+                <mat-pseudo-checkbox
+                    appearance="minimal"
+                    [state]="scheme() === item.value ? 'checked' : 'unchecked'"
+                />
+            </span>
+        </button>
+    }
+</mat-menu>

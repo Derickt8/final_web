@@ -1,0 +1,75 @@
+<button
+    type="button"
+    class="flex w-full cursor-pointer items-center gap-x-3 rounded-xl p-2 text-left transition-colors hover:bg-neutral-700/10 dark:hover:bg-neutral-300/10"
+    [matMenuTriggerFor]="userMenu"
+>
+    <div
+        class="flex size-9 shrink-0 items-center justify-center rounded-lg bg-emerald-100 text-sm font-bold text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300"
+    >
+        {{ initials() }}
+    </div>
+    <div class="flex min-w-0 flex-auto flex-col select-none">
+        <div class="truncate font-medium">
+            {{ fullName() }}
+        </div>
+        <div class="text-on-surface-variant truncate text-sm">
+            {{ email() }}
+        </div>
+    </div>
+    <mat-icon class="size-4 shrink-0" svgIcon="ellipsis-vertical" />
+</button>
+<mat-menu
+    class="min-w-64"
+    xPosition="before"
+    yPosition="above"
+    #userMenu="matMenu"
+>
+    <div class="flex items-center py-2" mat-menu-item disabled>
+        <div
+            class="flex size-10 shrink-0 items-center justify-center rounded-lg bg-emerald-100 text-sm font-bold text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300"
+        >
+            {{ initials() }}
+        </div>
+        <div class="ml-3 flex min-w-0 flex-auto flex-col select-none">
+            <div class="truncate font-medium">
+                {{ fullName() }}
+            </div>
+            <div class="text-on-surface-variant truncate text-xs">
+                {{ email() }}
+            </div>
+        </div>
+    </div>
+    <mat-divider />
+    <div class="px-4 py-3">
+        <div class="text-[10px] font-bold tracking-wide text-gray-400 uppercase">
+            Rol
+        </div>
+        <div
+            class="mt-1 truncate text-sm font-medium text-gray-700 dark:text-gray-200"
+        >
+            {{ roleName() }}
+        </div>
+    </div>
+    <mat-divider />
+    <button type="button" mat-menu-item [matMenuTriggerFor]="appearanceMenu">
+        <mat-icon svgIcon="sun-moon" />
+        <span>Apariencia</span>
+    </button>
+    <mat-divider />
+    <button type="button" mat-menu-item (click)="signOut()">
+        <mat-icon svgIcon="log-out" />
+        <span>Cerrar sesión</span>
+    </button>
+</mat-menu>
+<mat-menu #appearanceMenu="matMenu">
+    @for (item of schemes; track item.value) {
+        <button type="button" mat-menu-item (click)="updateScheme(item.value)">
+            <mat-pseudo-checkbox
+                appearance="minimal"
+                class="mr-2"
+                [state]="scheme() === item.value ? 'checked' : 'unchecked'"
+            />
+            <span>{{ item.label }}</span>
+        </button>
+    }
+</mat-menu>

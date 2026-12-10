@@ -1,0 +1,142 @@
+<section
+    class="flex flex-col gap-5 rounded-3xl border border-gray-200 bg-white p-6 shadow-xs dark:border-zinc-800 dark:bg-zinc-900"
+>
+    <div class="flex items-center justify-between">
+        <h2
+            class="flex items-center gap-2 text-lg font-extrabold text-gray-900 dark:text-gray-100"
+        >
+            <mat-icon
+                svgIcon="shopping-cart"
+                class="size-5 text-emerald-600"
+            />
+            <span>Armar Carrito</span>
+        </h2>
+        <button
+            type="button"
+            (click)="addLine.emit()"
+            class="flex cursor-pointer items-center gap-1.5 rounded-xl bg-emerald-50 px-3 py-1.5 text-xs font-bold text-emerald-700 hover:bg-emerald-100 dark:bg-emerald-950/60 dark:text-emerald-300"
+        >
+            <mat-icon svgIcon="plus" class="size-4" />
+            <span>Agregar producto</span>
+        </button>
+    </div>
+
+    <div class="flex flex-col gap-1.5">
+        <label
+            for="salePaymentMethodSelect"
+            class="px-1 text-xs font-bold text-gray-500 uppercase"
+        >
+            Método de pago *
+        </label>
+        <select
+            id="salePaymentMethodSelect"
+            name="paymentMethodId"
+            [ngModel]="paymentMethodId()"
+            (ngModelChange)="paymentMethodChange.emit($event)"
+            class="w-full rounded-2xl border border-gray-200 bg-white px-4 py-2.5 text-sm outline-none focus:ring-2 focus:ring-emerald-500 dark:border-zinc-800 dark:bg-zinc-950"
+        >
+            <option value="" disabled>
+                Selecciona un método de pago
+            </option>
+            @for (pm of paymentMethods(); track pm.id) {
+                <option [value]="pm.id">{{ pm.name }}</option>
+            }
+        </select>
+    </div>
+
+    <div class="flex flex-col gap-3">
+        @for (line of cartLines(); track line.key) {
+            <div
+                class="grid grid-cols-1 gap-3 rounded-2xl border border-gray-100 bg-gray-50/70 p-3 sm:grid-cols-12 dark:border-zinc-800 dark:bg-zinc-950/60"
+            >
+                <div class="flex flex-col gap-1 sm:col-span-8">
+                    <label
+                        [attr.for]="'lineInv-' + line.key"
+                        class="px-1 text-[11px] font-bold text-gray-500 uppercase"
+                    >
+                        Lote / Producto
+                    </label>
+                    <select
+                        [id]="'lineInv-' + line.key"
+                        [ngModel]="line.inventoryId"
+                        (ngModelChange)="
+                            lineInventoryChange.emit({
+                                key: line.key,
+                                inventoryId: $event,
+                            })
+                        "
+                        class="w-full rounded-xl border border-gray-200 bg-white px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-emerald-500 dark:border-zinc-800 dark:bg-zinc-900"
+                    >
+                        <option value="" disabled>
+                            Selecciona producto disponible...
+                        </option>
+                        @for (inv of availableInventory(); track inv.id) {
+                            <option [value]="inv.id">
+                                {{ formatInventoryOption(inv) }}
+                            </option>
+                        }
+                    </select>
+                </div>
+
+                <div class="flex flex-col gap-1 sm:col-span-3">
+                    <label
+                        [attr.for]="'lineQty-' + line.key"
+                        class="px-1 text-[11px] font-bold text-gray-500 uppercase"
+                    >
+                        Cant.
+                    </label>
+                    <input
+                        [id]="'lineQty-' + line.key"
+                        type="number"
+                        min="1"
+                        step="1"
+                        [ngModel]="line.quantity"
+                        (ngModelChange)="
+                            lineQuantityChange.emit({
+                                key: line.key,
+                                quantity: $event,
+                            })
+                        "
+                        class="w-full rounded-xl border border-gray-200 bg-white px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-emerald-500 dark:border-zinc-800 dark:bg-zinc-900"
+                    />
+                </div>
+
+                <div class="flex items-end justify-end sm:col-span-1">
+                    <button
+                        type="button"
+                        (click)="removeLine.emit(line.key)"
+                        [disabled]="cartLines().length <= 1"
+                        class="cursor-pointer rounded-xl border border-gray-200 p-2 text-red-600 hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-40 dark:border-zinc-800 dark:hover:bg-red-950/30"
+                        aria-label="Quitar línea"
+                        title="Quitar"
+                    >
+                        <mat-icon svgIcon="trash-2" class="size-4" />
+                    </button>
+                </div>
+            </div>
+        }
+    </div>
+
+    <div
+        class="flex flex-wrap items-center justify-end gap-3 border-t border-gray-100 pt-4 dark:border-zinc-800"
+    >
+        <button
+            type="button"
+            (click)="previewClick.emit()"
+            [disabled]="submitting()"
+            class="flex cursor-pointer items-center gap-2 rounded-2xl border border-emerald-600 px-5 py-2.5 text-sm font-bold text-emerald-700 hover:bg-emerald-50 disabled:opacity-50 dark:text-emerald-300 dark:hover:bg-emerald-950/40"
+        >
+            <mat-icon svgIcon="calculator" class="size-4" />
+            <span>Previsualizar Descuentos</span>
+        </button>
+        <button
+            type="button"
+            (click)="confirmClick.emit()"
+            [disabled]="submitting()"
+            class="flex cursor-pointer items-center gap-2 rounded-2xl bg-emerald-600 px-5 py-2.5 text-sm font-bold text-white shadow-sm hover:bg-emerald-700 disabled:opacity-50"
+        >
+            <mat-icon svgIcon="check" class="size-4" />
+            <span>Confirmar Venta</span>
+        </button>
+    </div>
+</section>

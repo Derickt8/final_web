@@ -23,6 +23,7 @@ import { SwalAlertService } from '@/utils/notifications';
     changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [FormsModule, MatButtonModule, MatIconModule],
     templateUrl: './sign-in.html',
+    styleUrl: './sign-in.css',
 })
 export default class AuthSignInComponent implements OnInit {
     private readonly _router = inject(Router);

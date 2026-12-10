@@ -1,0 +1,108 @@
+<section
+    class="overflow-hidden rounded-3xl border border-gray-200 bg-white shadow-xs dark:border-zinc-800 dark:bg-zinc-900"
+>
+    <div
+        class="flex items-center justify-between border-b border-gray-200 px-6 py-4 dark:border-zinc-800"
+    >
+        <h2
+            class="flex items-center gap-2 text-lg font-extrabold text-gray-900 dark:text-gray-100"
+        >
+            <mat-icon svgIcon="receipt" class="size-5 text-emerald-600" />
+            <span>Historial de Ventas</span>
+        </h2>
+        <span class="text-xs font-bold text-gray-400">
+            {{ sales().length }} registradas
+        </span>
+    </div>
+
+    <div class="overflow-x-auto">
+        <table class="w-full text-left text-sm">
+            <thead
+                class="border-b border-gray-200 bg-gray-50 text-xs font-bold text-gray-500 uppercase dark:border-zinc-800 dark:bg-zinc-950"
+            >
+                <tr>
+                    <th class="px-6 py-4">Fecha</th>
+                    <th class="px-6 py-4">Usuario</th>
+                    <th class="px-6 py-4">Pago</th>
+                    <th class="px-6 py-4">Detalle de Productos</th>
+                    <th class="px-6 py-4 text-right">Subtotal</th>
+                    <th class="px-6 py-4 text-right">Descuento</th>
+                    <th class="px-6 py-4 text-right">Total</th>
+                </tr>
+            </thead>
+            <tbody class="divide-y divide-gray-100 dark:divide-zinc-800">
+                @for (sale of sales(); track sale.id) {
+                    <tr
+                        class="align-top hover:bg-gray-50/70 dark:hover:bg-zinc-800/40"
+                    >
+                        <td
+                            class="px-6 py-4 whitespace-nowrap text-gray-600 dark:text-gray-300"
+                        >
+                            {{ formatDateTime(sale.createdAt) }}
+                        </td>
+                        <td class="px-6 py-4 text-gray-700 dark:text-gray-200">
+                            {{ sale.user?.fullName ?? '—' }}
+                        </td>
+                        <td class="px-6 py-4">
+                            <span
+                                class="inline-flex rounded-full bg-gray-100 px-3 py-1 text-xs font-bold text-gray-700 dark:bg-zinc-800 dark:text-gray-200"
+                            >
+                                {{ sale.paymentMethod.name }}
+                            </span>
+                        </td>
+                        <td class="px-6 py-4">
+                            <div class="flex flex-col gap-1">
+                                @for (si of sale.items; track si.id) {
+                                    <div class="text-xs">
+                                        <span class="font-semibold">
+                                            {{ si.inventory.product.name }}
+                                        </span>
+                                        <span class="text-gray-500">
+                                            x{{ si.quantity }} ($
+                                            {{ formatMoney(si.unitPrice) }})
+                                        </span>
+                                        @if (hasDiscount(si.discountPercent)) {
+                                            <span
+                                                class="ml-1 font-bold text-emerald-600 dark:text-emerald-400"
+                                            >
+                                                -{{ si.discountPercent }}%
+                                            </span>
+                                        }
+                                    </div>
+                                }
+                            </div>
+                        </td>
+                        <td
+                            class="px-6 py-4 text-right text-gray-600 dark:text-gray-300"
+                        >
+                            $ {{ formatMoney(sale.subtotal) }}
+                        </td>
+                        <td
+                            class="px-6 py-4 text-right font-semibold text-emerald-600 dark:text-emerald-400"
+                        >
+                            -$ {{ formatMoney(sale.totalDiscount) }}
+                        </td>
+                        <td
+                            class="px-6 py-4 text-right font-extrabold text-gray-900 dark:text-gray-100"
+                        >
+                            $ {{ formatMoney(sale.total) }}
+                        </td>
+                    </tr>
+                } @empty {
+                    <tr>
+                        <td
+                            colspan="7"
+                            class="px-6 py-10 text-center text-sm text-gray-400"
+                        >
+                            {{
+                                loading()
+                                    ? 'Cargando historial de ventas...'
+                                    : 'Todavía no hay ventas registradas.'
+                            }}
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</section>

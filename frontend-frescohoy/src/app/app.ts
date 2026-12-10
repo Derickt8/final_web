@@ -4,10 +4,12 @@ import { SpinnerCustomComponent } from '@/custom-components/spinner-custom/spinn
 
 @Component({
     selector: 'app-root',
+    standalone: true,
     imports: [RouterOutlet, SpinnerCustomComponent],
     host: {
         class: 'flex min-h-full w-full flex-auto flex-col',
     },
-    template: `<router-outlet /> <app-spinner-custom />`,
+    templateUrl: './app.html',
+    styleUrl: './app.css',
 })
 export class App {}

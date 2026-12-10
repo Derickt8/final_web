@@ -76,7 +76,6 @@ export const NAVIGATION: NavigationItem[] = [
                 id: 'operations.sales',
                 label: 'Ventas y Simulador',
                 icon: 'shopping-cart',
-                badge: 'FEFO',
                 route: '/sales',
                 roles: ['ADMIN', 'CUSTOMER'],
             },

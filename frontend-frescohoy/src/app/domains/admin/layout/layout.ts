@@ -9,8 +9,8 @@ import {
 } from '@angular/material/sidenav';
 import { RouterLink, RouterOutlet } from '@angular/router';
 import { Media } from '@/app/core/media';
-import { SchemeSwitcher } from '@/app/domains/admin/layout/ui/scheme-switcher';
-import { AdminSidebar } from '@/app/domains/admin/layout/ui/sidebar';
+import { SchemeSwitcher } from '@/app/domains/admin/layout/ui/scheme-switcher/scheme-switcher';
+import { AdminSidebar } from '@/app/domains/admin/layout/ui/sidebar/sidebar';
 
 @Component({
     selector: 'admin-layout',
@@ -28,6 +28,7 @@ import { AdminSidebar } from '@/app/domains/admin/layout/ui/sidebar';
         SchemeSwitcher,
     ],
     templateUrl: './layout.html',
+    styleUrl: './layout.css',
 })
 export class AdminLayout {
     private readonly _media = inject(Media);
