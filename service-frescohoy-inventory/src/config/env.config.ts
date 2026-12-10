@@ -23,8 +23,6 @@ export default registerAs('environments', () => ({
       password: process.env.POSTGRES_PASSWORD || 'frescohoy_secret_2026',
       database: process.env.POSTGRES_DB || 'frescohoy_db',
       schema: process.env.POSTGRES_SCHEMA || 'inventory',
-      activeSsl: process.env.POSTGRES_SSL || 'false',
-      caSsl: process.env.POSTGRES_SSL_CA || '',
     },
   },
 }));

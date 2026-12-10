@@ -18,8 +18,6 @@ export interface IEnvironment {
       password: string;
       database: string;
       schema: string;
-      activeSsl: string;
-      caSsl: string;
     };
   };
 }
