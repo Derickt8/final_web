@@ -8,7 +8,7 @@
         <span>Simulación de Reglas y Totales</span>
     </h2>
 
-    @if (preview(); as sim) {
+    @if (previewSale(); as sim) {
         <div class="flex flex-col gap-3">
             <div
                 class="flex items-center justify-between rounded-2xl bg-gray-50 px-4 py-2.5 text-xs font-bold text-gray-600 dark:bg-zinc-950 dark:text-gray-300"
@@ -40,7 +40,8 @@
                                 </div>
                                 <div class="text-xs text-gray-500">
                                     {{ row.categoryName }} · {{ row.unitName }}
-                                    · $ {{ formatMoney(row.unitPrice) }} c/u
+                                    · $
+                                    {{ row.unitPrice | number: '1.2-2' }} c/u
                                     @if (row.daysToExpire !== null) {
                                         · Caduca en {{ row.daysToExpire }}d
                                     }
@@ -50,14 +51,17 @@
                                 <div
                                     class="font-extrabold text-gray-900 dark:text-gray-100"
                                 >
-                                    $ {{ formatMoney(row.lineTotal) }}
+                                    $ {{ row.lineTotal | number: '1.2-2' }}
                                 </div>
-                                @if (hasDiscount(row.discountPercent)) {
+                                @if (hasDiscountSale(row.discountPercent)) {
                                     <div
                                         class="text-xs font-bold text-emerald-600 dark:text-emerald-400"
                                     >
                                         -{{ row.discountPercent }}% (-$
-                                        {{ formatMoney(row.discountApplied) }})
+                                        {{
+                                            row.discountApplied
+                                                | number: '1.2-2'
+                                        }})
                                     </div>
                                 }
                             </div>
@@ -89,19 +93,19 @@
                     class="flex justify-between text-sm text-gray-600 dark:text-gray-300"
                 >
                     <span>Subtotal</span>
-                    <span>$ {{ formatMoney(sim.subtotal) }}</span>
+                    <span>$ {{ sim.subtotal | number: '1.2-2' }}</span>
                 </div>
                 <div
                     class="flex justify-between text-sm font-bold text-emerald-700 dark:text-emerald-400"
                 >
                     <span>Descuento total</span>
-                    <span>-$ {{ formatMoney(sim.totalDiscount) }}</span>
+                    <span>-$ {{ sim.totalDiscount | number: '1.2-2' }}</span>
                 </div>
                 <div
                     class="flex justify-between border-t border-emerald-200 pt-2 text-lg font-extrabold text-gray-900 dark:border-emerald-900/60 dark:text-gray-100"
                 >
                     <span>Total a pagar</span>
-                    <span>$ {{ formatMoney(sim.total) }}</span>
+                    <span>$ {{ sim.total | number: '1.2-2' }}</span>
                 </div>
             </div>
         </div>

@@ -1,0 +1,125 @@
+<div class="relative flex flex-col gap-1.5">
+    @if (label()) {
+        <label
+            [attr.for]="selectId() || null"
+            class="px-1 text-xs font-bold text-gray-500 uppercase dark:text-gray-400"
+        >
+            {{ label() }}
+            @if (required()) {
+                <span class="text-red-500">*</span>
+            }
+        </label>
+    }
+
+    <button
+        [id]="selectId() || null"
+        type="button"
+        [disabled]="isDisabled()"
+        (click)="toggleDropdown()"
+        [attr.aria-expanded]="isOpen()"
+        aria-haspopup="listbox"
+        class="flex w-full cursor-pointer items-center justify-between gap-2 rounded-2xl border bg-white px-4 py-2.5 text-left text-sm transition-all outline-none focus:ring-2 focus:ring-emerald-500 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-zinc-950"
+        [class]="
+            hasErrorState()
+                ? 'border-red-400 text-gray-900 dark:border-red-500 dark:text-gray-100'
+                : 'border-gray-200 text-gray-900 dark:border-zinc-800 dark:text-gray-100'
+        "
+    >
+        <span
+            class="truncate"
+            [class]="
+                selectedLabel()
+                    ? 'font-medium text-gray-900 dark:text-gray-100'
+                    : 'text-gray-400 dark:text-gray-500'
+            "
+        >
+            {{ selectedLabel() || placeholder() }}
+        </span>
+        <mat-icon
+            svgIcon="chevron-down"
+            class="size-4 shrink-0 text-gray-400 transition-transform"
+            [class.rotate-180]="isOpen()"
+        />
+    </button>
+
+    @if (isOpen()) {
+        <div
+            class="absolute top-full right-0 left-0 z-50 mt-1.5 overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-xl dark:border-zinc-700 dark:bg-zinc-900"
+        >
+            @if (searchable()) {
+                <div
+                    class="border-b border-gray-100 p-2 dark:border-zinc-800"
+                >
+                    <div class="relative flex items-center">
+                        <mat-icon
+                            svgIcon="search"
+                            class="pointer-events-none absolute left-3 size-3.5 text-gray-400"
+                        />
+                        <input
+                            type="text"
+                            [formControl]="searchInputControl"
+                            [placeholder]="searchPlaceholder()"
+                            aria-label="Buscar opción"
+                            class="w-full rounded-xl border border-gray-200 bg-gray-50 py-1.5 pr-3 pl-8 text-xs text-gray-900 outline-none focus:ring-2 focus:ring-emerald-500 dark:border-zinc-700 dark:bg-zinc-950 dark:text-gray-100"
+                        />
+                    </div>
+                </div>
+            }
+
+            <div role="listbox" class="max-h-56 overflow-y-auto p-1.5">
+                @if (emptyLabel()) {
+                    <button
+                        type="button"
+                        role="option"
+                        [attr.aria-selected]="currentValue() === emptyValue()"
+                        (click)="selectOption(emptyValue())"
+                        class="flex w-full cursor-pointer items-center justify-between rounded-xl px-3 py-2 text-left text-sm transition-colors hover:bg-emerald-50 dark:hover:bg-emerald-950/40"
+                        [class]="
+                            currentValue() === emptyValue()
+                                ? 'bg-emerald-50 font-bold text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300'
+                                : 'text-gray-600 dark:text-gray-300'
+                        "
+                    >
+                        <span class="truncate">{{ emptyLabel() }}</span>
+                        @if (currentValue() === emptyValue()) {
+                            <mat-icon svgIcon="check" class="size-4 shrink-0" />
+                        }
+                    </button>
+                }
+
+                @for (option of filteredOptions(); track option.value) {
+                    <button
+                        type="button"
+                        role="option"
+                        [disabled]="option.disabled"
+                        [attr.aria-selected]="currentValue() === option.value"
+                        (click)="selectOption(option.value)"
+                        class="flex w-full cursor-pointer items-center justify-between gap-2 rounded-xl px-3 py-2 text-left text-sm transition-colors hover:bg-emerald-50 disabled:cursor-not-allowed disabled:opacity-40 dark:hover:bg-emerald-950/40"
+                        [class]="
+                            currentValue() === option.value
+                                ? 'bg-emerald-50 font-bold text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300'
+                                : 'text-gray-800 dark:text-gray-200'
+                        "
+                    >
+                        <span class="truncate">{{ option.label }}</span>
+                        @if (currentValue() === option.value) {
+                            <mat-icon svgIcon="check" class="size-4 shrink-0" />
+                        }
+                    </button>
+                } @empty {
+                    <div
+                        class="px-3 py-4 text-center text-xs text-gray-400 dark:text-gray-500"
+                    >
+                        Sin coincidencias
+                    </div>
+                }
+            </div>
+        </div>
+    }
+
+    @if (hasErrorState() && firstErrorMessage()) {
+        <span class="px-1 text-xs font-medium text-red-600 dark:text-red-400">
+            {{ firstErrorMessage() }}
+        </span>
+    }
+</div>

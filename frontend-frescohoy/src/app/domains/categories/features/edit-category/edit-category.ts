@@ -1,3 +1,5 @@
+import type { Observable } from 'rxjs';
+import { CommonModule } from '@angular/common';
 import type { HttpErrorResponse } from '@angular/common/http';
 import {
     ChangeDetectionStrategy,
@@ -5,14 +7,24 @@ import {
     inject,
     signal,
 } from '@angular/core';
-import { FormsModule } from '@angular/forms';
+import {
+    FormField,
+    form,
+    maxLength,
+    required,
+    submit,
+} from '@angular/forms/signals';
 import { MatButtonModule } from '@angular/material/button';
-import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
+import {
+    MAT_DIALOG_DATA,
+    MatDialogModule,
+    MatDialogRef,
+} from '@angular/material/dialog';
 import { MatIconModule } from '@angular/material/icon';
-import { firstValueFrom } from 'rxjs';
-import type { Category } from '@/app/core/services/categories.service';
+import { NgxSpinnerService } from 'ngx-spinner';
+import { finalize, firstValueFrom, timeout } from 'rxjs';
+import type { Category } from '@/app/core/categories/category.types';
 import { CategoriesService } from '@/app/core/services/categories.service';
-import { validateTrimmedName } from '@/app/core/utils/catalog-form.utils';
 import { ErrorUtils } from '@/utils/error.utils';
 import { SwalAlertService } from '@/utils/notifications';
 
@@ -20,40 +32,83 @@ import { SwalAlertService } from '@/utils/notifications';
     selector: 'app-edit-category',
     standalone: true,
     changeDetection: ChangeDetectionStrategy.OnPush,
-    imports: [FormsModule, MatButtonModule, MatIconModule],
+    imports: [
+        CommonModule,
+        MatDialogModule,
+        MatButtonModule,
+        MatIconModule,
+        FormField,
+    ],
     templateUrl: './edit-category.html',
     styleUrl: './edit-category.css',
 })
 export class EditCategoryComponent {
-    private readonly _dialogRef = inject(MatDialogRef<EditCategoryComponent>);
-    private readonly _service = inject(CategoriesService);
-    protected readonly existing = inject<Category>(MAT_DIALOG_DATA);
-    protected readonly name = signal(this.existing.name);
-    protected readonly saving = signal(false);
+    private readonly _dialogRef = inject(
+        MatDialogRef<EditCategoryComponent, boolean>,
+        { optional: true },
+    );
+    private readonly _categoriesService = inject(CategoriesService);
+    private readonly _ngxSpinnerService = inject(NgxSpinnerService);
+    protected readonly existingCategory = inject<Category>(MAT_DIALOG_DATA);
 
-    protected close(saved: boolean): void {
-        this._dialogRef.close(saved);
+    protected readonly isSubmittingCategory = signal(false);
+    protected readonly editCategoryModel = signal({
+        name: this.existingCategory.name,
+    });
+
+    protected readonly editCategoryForm = form(
+        this.editCategoryModel,
+        (field) => {
+            required(field.name, { message: 'El nombre es obligatorio' });
+            maxLength(field.name, 100, { message: 'Máximo 100 caracteres' });
+        },
+    );
+
+    protected saveCategory(event: Event): void {
+        event.preventDefault();
+        void submit(this.editCategoryForm, {
+            action: async () => {
+                const trimmedName = this.editCategoryModel().name.trim();
+                if (!trimmedName) {
+                    void SwalAlertService.showWarning(
+                        'El nombre es obligatorio.',
+                    );
+                    return;
+                }
+                this.isSubmittingCategory.set(true);
+                void this._ngxSpinnerService.show();
+                try {
+                    await firstValueFrom(
+                        this.updateCategory$(this.existingCategory.id, {
+                            name: trimmedName,
+                        }).pipe(
+                            timeout(15000),
+                            finalize(() => void this._ngxSpinnerService.hide()),
+                        ),
+                    );
+                    this._dialogRef?.close(true);
+                } catch (error) {
+                    void SwalAlertService.showError(
+                        ErrorUtils.getErrorMessage(error as HttpErrorResponse),
+                    );
+                } finally {
+                    this.isSubmittingCategory.set(false);
+                }
+            },
+            onInvalid: () => {
+                this.editCategoryForm.name().markAsTouched();
+            },
+        });
     }
 
-    protected async save(event: Event): Promise<void> {
-        event.preventDefault();
-        const trimmed = validateTrimmedName(this.name());
-        if (!trimmed) {
-            void SwalAlertService.showWarning('El nombre es requerido.');
-            return;
-        }
-        this.saving.set(true);
-        try {
-            await firstValueFrom(
-                this._service.update(this.existing.id, { name: trimmed }),
-            );
-            this._dialogRef.close(true);
-        } catch (error) {
-            void SwalAlertService.showError(
-                ErrorUtils.getErrorMessage(error as HttpErrorResponse),
-            );
-        } finally {
-            this.saving.set(false);
-        }
+    protected closeCategoryModal(saved: boolean): void {
+        this._dialogRef?.close(saved);
+    }
+
+    private updateCategory$(
+        id: string,
+        payload: Partial<Category>,
+    ): Observable<Category> {
+        return this._categoriesService.update(id, payload);
     }
 }

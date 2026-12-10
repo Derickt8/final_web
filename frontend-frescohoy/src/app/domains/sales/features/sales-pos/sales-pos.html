@@ -1,6 +1,6 @@
-<div class="mx-auto flex max-w-6xl flex-col gap-6 p-6">
-    <div
-        class="flex flex-wrap items-center justify-between gap-4 rounded-3xl border border-gray-200 bg-white p-6 shadow-xs dark:border-zinc-800 dark:bg-zinc-900"
+<div class="flex w-full flex-col gap-6 p-6 sm:p-10">
+    <header
+        class="flex flex-col gap-4 border-b border-gray-200 pb-6 lg:flex-row lg:items-center lg:justify-between dark:border-zinc-800"
     >
         <div>
             <div
@@ -12,40 +12,50 @@
                 Ventas y Descuentos
             </h1>
         </div>
-        <button
-            type="button"
-            (click)="loadAll()"
-            [disabled]="loading()"
-            class="flex cursor-pointer items-center gap-2 rounded-2xl border border-gray-200 bg-gray-50 px-4 py-2.5 text-sm font-bold text-gray-700 hover:bg-gray-100 disabled:opacity-50 dark:border-zinc-700 dark:bg-zinc-950 dark:text-gray-200"
-        >
-            <mat-icon svgIcon="refresh-cw" class="size-4" />
-            <span>Actualizar datos</span>
-        </button>
-    </div>
+        <app-button-create-custom
+            [config]="refreshButtonConfig"
+            [disabled]="isLoadingSales()"
+            (clicked)="loadInitialDataSales()"
+        />
+    </header>
 
     <div class="grid grid-cols-1 gap-6 lg:grid-cols-12">
         <app-sales-cart
             class="lg:col-span-6"
-            [paymentMethods]="activePaymentMethods()"
-            [availableInventory]="availableInventory()"
-            [paymentMethodId]="paymentMethodId()"
-            [cartLines]="cartLines()"
-            [submitting]="submitting()"
-            (paymentMethodChange)="onPaymentMethodChange($event)"
-            (addLine)="addLine()"
-            (removeLine)="removeLine($event)"
+            [paymentMethods]="paymentMethodsSales()"
+            [availableInventory]="availableInventorySales()"
+            [paymentMethodId]="paymentMethodIdSales()"
+            [cartLines]="cartLinesSales()"
+            [isSubmittingSale]="isSubmittingSales()"
+            (paymentMethodChange)="onPaymentMethodChangeSales($event)"
+            (paymentMethodSearchChange)="onSearchPaymentMethodsSales($event)"
+            (inventorySearchChange)="onSearchInventorySales($event)"
+            (addLine)="addCartLineSales()"
+            (removeLine)="removeCartLineSales($event)"
             (lineInventoryChange)="
-                updateLineInventory($event.key, $event.inventoryId)
+                updateLineInventorySales($event.key, $event.inventoryId)
             "
             (lineQuantityChange)="
-                updateLineQuantity($event.key, $event.quantity)
+                updateLineQuantitySales($event.key, $event.quantity)
             "
-            (previewClick)="runPreview()"
+            (previewClick)="runPreviewSale()"
             (confirmClick)="confirmSale()"
         />
 
-        <app-sales-preview class="lg:col-span-6" [preview]="preview()" />
+        <app-sales-preview
+            class="lg:col-span-6"
+            [previewSale]="previewResultSales()"
+        />
     </div>
 
-    <app-sales-history [sales]="sales()" [loading]="loading()" />
+    <app-sales-history
+        [sales]="salesHistoryList()"
+        [isLoadingSales]="isLoadingSales()"
+        [totalRecordsSales]="totalRecordsSales()"
+        [pageIndexSales]="pageIndexSales()"
+        [pageSizeSales]="pageSizeSales()"
+        [searchSalesControl]="searchSalesControl"
+        (pageChange)="onPageChangeSales($event)"
+        (pageSizeChange)="onPageSizeChangeSales($event)"
+    />
 </div>

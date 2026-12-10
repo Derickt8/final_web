@@ -1,7 +1,12 @@
 import { Tree, TreeItem, TreeItemGroup } from '@angular/aria/tree';
 import { CdkMonitorFocus } from '@angular/cdk/a11y';
 import { NgTemplateOutlet } from '@angular/common';
-import { Component, computed, inject } from '@angular/core';
+import {
+    ChangeDetectionStrategy,
+    Component,
+    computed,
+    inject,
+} from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { MatIcon } from '@angular/material/icon';
 import type { IsActiveMatchOptions } from '@angular/router';
@@ -21,6 +26,7 @@ import { NAVIGATION } from '@/app/domains/admin/layout/data/navigation';
 @Component({
     selector: 'navigation',
     standalone: true,
+    changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [
         MatIcon,
         NgTemplateOutlet,

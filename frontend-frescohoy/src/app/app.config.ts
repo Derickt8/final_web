@@ -23,7 +23,9 @@ import { routes } from './app.routes';
 
 export const appConfig: ApplicationConfig = {
     providers: [
-        importProvidersFrom(NgxSpinnerModule.forRoot()),
+        importProvidersFrom(
+            NgxSpinnerModule.forRoot({ type: 'ball-spin-clockwise' }),
+        ),
         provideBrowserGlobalErrorListeners(),
         provideHttpClient(withFetch(), withInterceptors([authInterceptor])),
         provideClientHydration(withIncrementalHydration()),

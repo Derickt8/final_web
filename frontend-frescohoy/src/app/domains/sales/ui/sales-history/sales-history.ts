@@ -1,32 +1,42 @@
-import { ChangeDetectionStrategy, Component, input } from '@angular/core';
+import { DatePipe, DecimalPipe } from '@angular/common';
+import {
+    ChangeDetectionStrategy,
+    Component,
+    input,
+    output,
+} from '@angular/core';
+import type { FormControl } from '@angular/forms';
 import { MatIconModule } from '@angular/material/icon';
-import type { Sale } from '@/app/core/services/sales.service';
+import type { Sale } from '@/app/core/sales/sale.types';
+import { SearchCustomComponent } from '@/custom-components/forms/search-custom/search-custom.component';
+import { PaginatorComponent } from '@/custom-components/ui/paginator-custom/paginator.component';
 
 @Component({
     selector: 'app-sales-history',
     standalone: true,
     changeDetection: ChangeDetectionStrategy.OnPush,
-    imports: [MatIconModule],
+    imports: [
+        DatePipe,
+        DecimalPipe,
+        MatIconModule,
+        SearchCustomComponent,
+        PaginatorComponent,
+    ],
     templateUrl: './sales-history.html',
     styleUrl: './sales-history.css',
 })
 export class SalesHistoryComponent {
     readonly sales = input.required<Sale[]>();
-    readonly loading = input<boolean>(false);
+    readonly isLoadingSales = input<boolean>(false);
+    readonly totalRecordsSales = input<number>(0);
+    readonly pageIndexSales = input<number>(1);
+    readonly pageSizeSales = input<number>(10);
+    readonly searchSalesControl = input.required<FormControl<string>>();
 
-    protected formatMoney(val: string | number): string {
-        const parsed = Number(val);
-        return Number.isFinite(parsed) ? parsed.toFixed(2) : String(val);
-    }
+    readonly pageChange = output<number>();
+    readonly pageSizeChange = output<number>();
 
-    protected hasDiscount(percent: string): boolean {
+    protected hasDiscountSale(percent: string): boolean {
         return Number(percent) > 0;
-    }
-
-    protected formatDateTime(iso: string): string {
-        if (!iso) {
-            return '—';
-        }
-        return iso.replace('T', ' ').slice(0, 16);
     }
 }

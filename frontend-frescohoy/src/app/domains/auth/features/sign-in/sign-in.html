@@ -15,35 +15,40 @@
         <div class="mb-5 grid grid-cols-2 gap-2 rounded-2xl bg-gray-100 p-1 dark:bg-zinc-800">
             <button
                 type="button"
-                (click)="switchMode('login')"
+                (click)="switchModeAuth('login')"
                 class="cursor-pointer rounded-xl py-2 text-xs font-bold transition-all"
-                [class]="mode() === 'login' ? 'bg-white text-emerald-700 shadow-sm dark:bg-zinc-900 dark:text-emerald-300' : 'text-gray-500 hover:text-gray-800 dark:text-gray-400'">
+                [class]="modeAuth() === 'login' ? 'bg-white text-emerald-700 shadow-sm dark:bg-zinc-900 dark:text-emerald-300' : 'text-gray-500 hover:text-gray-800 dark:text-gray-400'">
                 Iniciar Sesión
             </button>
             <button
                 type="button"
-                (click)="switchMode('register')"
+                (click)="switchModeAuth('register')"
                 class="cursor-pointer rounded-xl py-2 text-xs font-bold transition-all"
-                [class]="mode() === 'register' ? 'bg-white text-emerald-700 shadow-sm dark:bg-zinc-900 dark:text-emerald-300' : 'text-gray-500 hover:text-gray-800 dark:text-gray-400'">
+                [class]="modeAuth() === 'register' ? 'bg-white text-emerald-700 shadow-sm dark:bg-zinc-900 dark:text-emerald-300' : 'text-gray-500 hover:text-gray-800 dark:text-gray-400'">
                 Registrarme
             </button>
         </div>
 
-        <form (submit)="submitForm($event)" class="flex flex-col gap-4">
-            @if (mode() === 'register') {
+        <form (submit)="submitAuthForm($event)" class="flex flex-col gap-4">
+            @if (modeAuth() === 'register') {
                 <div class="flex flex-col gap-1.5">
                     <label for="signInFullName" class="px-1 text-xs font-bold text-gray-400 uppercase">
                         Nombre completo
                     </label>
                     <input
                         id="signInFullName"
-                        name="fullName"
                         type="text"
-                        required
-                        [ngModel]="fullName()"
-                        (ngModelChange)="fullName.set($event)"
+                        [formField]="signInAuthForm.fullName"
                         placeholder="Ej. María Gómez"
                         class="w-full rounded-2xl border border-gray-200 bg-white px-4 py-3 text-sm outline-none transition-all focus:ring-2 focus:ring-emerald-500 dark:border-zinc-800 dark:bg-zinc-950" />
+                    @if (
+                        signInAuthForm.fullName().touched() &&
+                        signInAuthForm.fullName().invalid()
+                    ) {
+                        <span class="px-1 text-xs font-medium text-red-600">
+                            {{ signInAuthForm.fullName().errors()[0]?.message }}
+                        </span>
+                    }
                 </div>
             }
 
@@ -53,14 +58,19 @@
                 </label>
                 <input
                     id="signInEmail"
-                    name="email"
                     type="email"
                     autocomplete="email"
-                    required
-                    [ngModel]="email()"
-                    (ngModelChange)="email.set($event)"
+                    [formField]="signInAuthForm.email"
                     placeholder="correo@frescohoy.com"
                     class="w-full rounded-2xl border border-gray-200 bg-white px-4 py-3 text-sm outline-none transition-all focus:ring-2 focus:ring-emerald-500 dark:border-zinc-800 dark:bg-zinc-950" />
+                @if (
+                    signInAuthForm.email().touched() &&
+                    signInAuthForm.email().invalid()
+                ) {
+                    <span class="px-1 text-xs font-medium text-red-600">
+                        {{ signInAuthForm.email().errors()[0]?.message }}
+                    </span>
+                }
             </div>
 
             <div class="flex flex-col gap-1.5">
@@ -69,68 +79,31 @@
                 </label>
                 <input
                     id="signInPassword"
-                    name="password"
                     type="password"
                     autocomplete="current-password"
-                    required
-                    [ngModel]="password()"
-                    (ngModelChange)="password.set($event)"
+                    [formField]="signInAuthForm.password"
                     placeholder="Mínimo 6 caracteres"
                     class="w-full rounded-2xl border border-gray-200 bg-white px-4 py-3 text-sm outline-none transition-all focus:ring-2 focus:ring-emerald-500 dark:border-zinc-800 dark:bg-zinc-950" />
+                @if (
+                    signInAuthForm.password().touched() &&
+                    signInAuthForm.password().invalid()
+                ) {
+                    <span class="px-1 text-xs font-medium text-red-600">
+                        {{ signInAuthForm.password().errors()[0]?.message }}
+                    </span>
+                }
             </div>
-
-            @if (mode() === 'login') {
-                <div class="rounded-2xl border border-emerald-100 bg-emerald-50/60 p-3 dark:border-emerald-900/40 dark:bg-emerald-950/30">
-                    <div class="mb-2 text-[11px] font-bold tracking-wider text-emerald-700 uppercase dark:text-emerald-300">
-                        Accesos de demostración (Seed)
-                    </div>
-                    <div class="flex flex-col gap-2">
-                        <button
-                            type="button"
-                            (click)="fillDemoCredentials('admin@frescohoy.com', 'Admin123*')"
-                            class="flex w-full cursor-pointer items-center justify-between rounded-xl border border-emerald-200 bg-white px-3 py-2 text-left transition-colors hover:bg-emerald-100 dark:border-emerald-800 dark:bg-zinc-900 dark:hover:bg-emerald-950">
-                            <div>
-                                <div class="text-xs font-extrabold text-emerald-700 dark:text-emerald-300">
-                                    Administrador FrescoHoy
-                                </div>
-                                <div class="text-[11px] text-gray-500 dark:text-gray-400">
-                                    admin&#64;frescohoy.com
-                                </div>
-                            </div>
-                            <span class="rounded-lg bg-emerald-100 px-2 py-0.5 text-[10px] font-bold text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300">
-                                ADMIN
-                            </span>
-                        </button>
-                        <button
-                            type="button"
-                            (click)="fillDemoCredentials('cliente@frescohoy.com', 'Cliente123*')"
-                            class="flex w-full cursor-pointer items-center justify-between rounded-xl border border-amber-200 bg-white px-3 py-2 text-left transition-colors hover:bg-amber-50 dark:border-amber-800 dark:bg-zinc-900 dark:hover:bg-amber-950">
-                            <div>
-                                <div class="text-xs font-extrabold text-amber-700 dark:text-amber-300">
-                                    Cliente Demo
-                                </div>
-                                <div class="text-[11px] text-gray-500 dark:text-gray-400">
-                                    cliente&#64;frescohoy.com
-                                </div>
-                            </div>
-                            <span class="rounded-lg bg-amber-100 px-2 py-0.5 text-[10px] font-bold text-amber-800 dark:bg-amber-950 dark:text-amber-300">
-                                CUSTOMER
-                            </span>
-                        </button>
-                    </div>
-                </div>
-            }
 
             <button
                 type="submit"
-                [disabled]="isSubmitting()"
+                [disabled]="isSubmittingAuth()"
                 class="mt-1 flex w-full cursor-pointer items-center justify-center gap-2 rounded-2xl bg-emerald-600 px-5 py-3.5 text-sm font-bold text-white shadow-lg shadow-emerald-600/20 transition-all hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-50">
-                <mat-icon [svgIcon]="mode() === 'login' ? 'log-in' : 'user-plus'" class="h-4 w-4"></mat-icon>
+                <mat-icon [svgIcon]="modeAuth() === 'login' ? 'log-in' : 'user-plus'" class="h-4 w-4"></mat-icon>
                 <span>
                     {{
-                        isSubmitting()
+                        isSubmittingAuth()
                             ? 'Procesando...'
-                            : mode() === 'login'
+                            : modeAuth() === 'login'
                               ? 'Ingresar a FrescoHoy'
                               : 'Crear cuenta cliente'
                     }}

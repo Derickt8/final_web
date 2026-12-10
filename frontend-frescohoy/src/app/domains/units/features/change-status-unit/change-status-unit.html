@@ -1,0 +1,92 @@
+<div
+    class="flex max-h-[92vh] w-full max-w-3xl flex-col gap-6 overflow-hidden rounded-3xl bg-white p-6 dark:bg-zinc-900"
+>
+    <header
+        class="flex items-center justify-between border-b border-gray-200 pb-4 dark:border-zinc-800"
+    >
+        <div>
+            <div
+                class="text-xs font-extrabold tracking-widest text-amber-600 uppercase dark:text-amber-400"
+            >
+                Confirmación de Estado
+            </div>
+            <h2 class="text-xl font-extrabold text-gray-900 dark:text-gray-100">
+                {{ isCurrentlyActiveUnit ? 'Desactivar Unidad' : 'Activar Unidad' }}
+            </h2>
+        </div>
+        <button
+            type="button"
+            mat-icon-button
+            (click)="closeUnitStatusModal(false)"
+            aria-label="Cerrar modal"
+        >
+            <mat-icon svgIcon="x" class="h-5 w-5 text-gray-500" />
+        </button>
+    </header>
+
+    <div
+        class="flex items-start gap-4 rounded-2xl border p-4"
+        [class]="
+            isCurrentlyActiveUnit
+                ? 'border-amber-200 bg-amber-50/70 dark:border-amber-900/50 dark:bg-amber-950/30'
+                : 'border-emerald-200 bg-emerald-50/70 dark:border-emerald-900/50 dark:bg-emerald-950/30'
+        "
+    >
+        <mat-icon
+            [svgIcon]="isCurrentlyActiveUnit ? 'triangle-alert' : 'circle-check'"
+            class="mt-0.5 size-6 shrink-0"
+            [class]="
+                isCurrentlyActiveUnit
+                    ? 'text-amber-600 dark:text-amber-400'
+                    : 'text-emerald-600 dark:text-emerald-400'
+            "
+        />
+        <div class="flex flex-col gap-1 text-sm">
+            <p class="font-bold text-gray-900 dark:text-gray-100">
+                {{
+                    isCurrentlyActiveUnit
+                        ? '¿Deseas desactivar esta unidad?'
+                        : '¿Deseas activar esta unidad?'
+                }}
+            </p>
+            <p class="text-gray-600 dark:text-gray-300">
+                Unidad:
+                <strong>{{ unitData.name }}</strong>
+            </p>
+        </div>
+    </div>
+
+    <footer
+        class="flex justify-end gap-3 border-t border-gray-100 pt-4 dark:border-zinc-800"
+    >
+        <button
+            type="button"
+            (click)="closeUnitStatusModal(false)"
+            class="cursor-pointer rounded-2xl bg-gray-100 px-5 py-2.5 text-sm font-bold text-gray-700 hover:bg-gray-200 dark:bg-zinc-800 dark:text-gray-200"
+        >
+            Cancelar
+        </button>
+        <button
+            type="button"
+            [disabled]="isSubmittingUnitStatus()"
+            (click)="confirmStatusChangeUnit()"
+            class="flex cursor-pointer items-center gap-2 rounded-2xl px-6 py-2.5 text-sm font-bold text-white shadow-sm disabled:opacity-50"
+            [class]="
+                isCurrentlyActiveUnit
+                    ? 'bg-amber-600 hover:bg-amber-700'
+                    : 'bg-emerald-600 hover:bg-emerald-700'
+            "
+        >
+            <mat-icon svgIcon="power" class="h-4 w-4" />
+            <span>
+                {{
+                    isSubmittingUnitStatus()
+                        ? 'Procesando...'
+                        : isCurrentlyActiveUnit
+                          ? 'Desactivar'
+                          : 'Activar'
+                }}
+            </span>
+        </button>
+    </footer>
+</div>

@@ -1,42 +1,57 @@
 import type { Observable } from 'rxjs';
 import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
+import { map } from 'rxjs';
+import type { Unit, UnitResponse } from '@/app/core/units/unit.types';
+import { paginateAndFilter } from '@/app/core/utils/pagination.utils';
 import { environment } from '@/environments/environment';
-
-export type Unit = {
-    id: string;
-    name: string;
-    isActive: boolean;
-    createdAt: string;
-    updatedAt: string;
-};
-
-export type UnitPayload = {
-    name: string;
-};
 
 @Injectable({ providedIn: 'root' })
 export class UnitsService {
     private readonly _http = inject(HttpClient);
-    private readonly _url = `${environment.serviceInventory}/units`;
+    private readonly _apiUrl = `${environment.serviceInventory}/units`;
 
-    getAll(): Observable<Unit[]> {
-        return this._http.get<Unit[]>(this._url);
+    findAll(
+        page = 1,
+        limit = 10,
+        where: { isActive?: boolean } = {},
+        search = '',
+    ): Observable<UnitResponse> {
+        return this._http.get<Unit[]>(this._apiUrl).pipe(
+            map((items) =>
+                paginateAndFilter(
+                    items,
+                    page,
+                    limit,
+                    search,
+                    (item, term) => item.name.toLowerCase().includes(term),
+                    (item) =>
+                        where.isActive === undefined ||
+                        item.isActive === where.isActive,
+                ),
+            ),
+        );
     }
 
-    create(payload: UnitPayload): Observable<Unit> {
-        return this._http.post<Unit>(this._url, payload);
+    findById(id: string): Observable<Unit> {
+        return this._http.get<Unit>(`${this._apiUrl}/${id}`);
     }
 
-    update(id: string, payload: UnitPayload): Observable<Unit> {
-        return this._http.patch<Unit>(`${this._url}/${id}`, payload);
+    create(payload: Partial<Unit>): Observable<Unit> {
+        return this._http.post<Unit>(this._apiUrl, payload);
+    }
+
+    update(id: string, payload: Partial<Unit>): Observable<Unit> {
+        return this._http.patch<Unit>(`${this._apiUrl}/${id}`, payload);
     }
 
     changeStatus(id: string, isActive: boolean): Observable<Unit> {
-        return this._http.patch<Unit>(`${this._url}/${id}/status`, { isActive });
+        return this._http.patch<Unit>(`${this._apiUrl}/${id}/status`, {
+            isActive,
+        });
     }
 
     remove(id: string): Observable<void> {
-        return this._http.delete<void>(`${this._url}/${id}`);
+        return this._http.delete<void>(`${this._apiUrl}/${id}`);
     }
 }

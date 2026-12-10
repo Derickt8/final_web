@@ -1,48 +1,60 @@
 import type { Observable } from 'rxjs';
 import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
-import type { UserRole } from '@/app/core/auth/auth.types';
+import { map } from 'rxjs';
+import type { User, UserResponse } from '@/app/core/users/user.types';
+import { paginateAndFilter } from '@/app/core/utils/pagination.utils';
 import { environment } from '@/environments/environment';
-
-export type User = {
-    id: string;
-    fullName: string;
-    email: string;
-    role: UserRole;
-    isActive: boolean;
-    createdAt: string;
-    updatedAt: string;
-};
-
-export type UserPayload = {
-    fullName: string;
-    email: string;
-    password?: string;
-    role?: UserRole;
-};
 
 @Injectable({ providedIn: 'root' })
 export class UsersService {
     private readonly _http = inject(HttpClient);
-    private readonly _url = `${environment.serviceInventory}/users`;
+    private readonly _apiUrl = `${environment.serviceInventory}/users`;
 
-    getAll(): Observable<User[]> {
-        return this._http.get<User[]>(this._url);
+    findAll(
+        page = 1,
+        limit = 10,
+        where: { isActive?: boolean } = {},
+        search = '',
+    ): Observable<UserResponse> {
+        return this._http.get<User[]>(this._apiUrl).pipe(
+            map((items) =>
+                paginateAndFilter(
+                    items,
+                    page,
+                    limit,
+                    search,
+                    (item, term) =>
+                        item.fullName.toLowerCase().includes(term) ||
+                        item.email.toLowerCase().includes(term) ||
+                        item.role.toLowerCase().includes(term),
+                    (item) =>
+                        where.isActive === undefined ||
+                        item.isActive === where.isActive,
+                ),
+            ),
+        );
     }
 
-    create(payload: UserPayload): Observable<User> {
-        return this._http.post<User>(this._url, payload);
+    findById(id: string): Observable<User> {
+        return this._http.get<User>(`${this._apiUrl}/${id}`);
     }
 
-    update(id: string, payload: UserPayload): Observable<User> {
-        return this._http.patch<User>(`${this._url}/${id}`, payload);
+    create(payload: Partial<User>): Observable<User> {
+        return this._http.post<User>(this._apiUrl, payload);
+    }
+
+    update(id: string, payload: Partial<User>): Observable<User> {
+        return this._http.patch<User>(`${this._apiUrl}/${id}`, payload);
     }
 
     changeStatus(id: string, isActive: boolean): Observable<User> {
-        return this._http.patch<User>(`${this._url}/${id}/status`, { isActive });
+        return this._http.patch<User>(`${this._apiUrl}/${id}/status`, {
+            isActive,
+        });
     }
 
     remove(id: string): Observable<void> {
-        return this._http.delete<void>(`${this._url}/${id}`);
+        return this._http.delete<void>(`${this._apiUrl}/${id}`);
     }
 }

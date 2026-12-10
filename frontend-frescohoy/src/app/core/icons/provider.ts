@@ -14,7 +14,6 @@ export const provideIcons = (): EnvironmentProviders =>
       const domSanitizer = inject(DomSanitizer);
       const matIconRegistry = inject(MatIconRegistry);
 
-      // Lucide icons
       matIconRegistry.addSvgIconSetLiteral(
         domSanitizer.bypassSecurityTrustHtml(lucideIcons),
         { viewBox: '0 0 24 24' }

@@ -1,58 +1,63 @@
 import type { Observable } from 'rxjs';
 import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
-import type { Category } from '@/app/core/services/categories.service';
-import type { Unit } from '@/app/core/services/units.service';
+import { map } from 'rxjs';
+import type {
+    Product,
+    ProductResponse,
+} from '@/app/core/products/product.types';
+import { paginateAndFilter } from '@/app/core/utils/pagination.utils';
 import { environment } from '@/environments/environment';
-
-export type Product = {
-    id: string;
-    name: string;
-    description: string | null;
-    price: string;
-    isPerishable: boolean;
-    categoryId: string;
-    unitId: string;
-    category: Category;
-    unit: Unit;
-    isActive: boolean;
-    createdAt: string;
-    updatedAt: string;
-};
-
-export type ProductPayload = {
-    name: string;
-    description?: string;
-    price: number;
-    isPerishable: boolean;
-    categoryId: string;
-    unitId: string;
-};
 
 @Injectable({ providedIn: 'root' })
 export class ProductsService {
     private readonly _http = inject(HttpClient);
-    private readonly _url = `${environment.serviceInventory}/products`;
+    private readonly _apiUrl = `${environment.serviceInventory}/products`;
 
-    getAll(): Observable<Product[]> {
-        return this._http.get<Product[]>(this._url);
+    findAll(
+        page = 1,
+        limit = 10,
+        where: { isActive?: boolean } = {},
+        search = '',
+    ): Observable<ProductResponse> {
+        return this._http.get<Product[]>(this._apiUrl).pipe(
+            map((items) =>
+                paginateAndFilter(
+                    items,
+                    page,
+                    limit,
+                    search,
+                    (item, term) =>
+                        item.name.toLowerCase().includes(term) ||
+                        item.category.name.toLowerCase().includes(term) ||
+                        item.unit.name.toLowerCase().includes(term),
+                    (item) =>
+                        where.isActive === undefined ||
+                        item.isActive === where.isActive,
+                ),
+            ),
+        );
     }
 
-    create(payload: ProductPayload): Observable<Product> {
-        return this._http.post<Product>(this._url, payload);
+    findById(id: string): Observable<Product> {
+        return this._http.get<Product>(`${this._apiUrl}/${id}`);
     }
 
-    update(id: string, payload: ProductPayload): Observable<Product> {
-        return this._http.patch<Product>(`${this._url}/${id}`, payload);
+    create(payload: Partial<Product>): Observable<Product> {
+        return this._http.post<Product>(this._apiUrl, payload);
+    }
+
+    update(id: string, payload: Partial<Product>): Observable<Product> {
+        return this._http.patch<Product>(`${this._apiUrl}/${id}`, payload);
     }
 
     changeStatus(id: string, isActive: boolean): Observable<Product> {
-        return this._http.patch<Product>(`${this._url}/${id}/status`, {
+        return this._http.patch<Product>(`${this._apiUrl}/${id}/status`, {
             isActive,
         });
     }
 
     remove(id: string): Observable<void> {
-        return this._http.delete<void>(`${this._url}/${id}`);
+        return this._http.delete<void>(`${this._apiUrl}/${id}`);
     }
 }

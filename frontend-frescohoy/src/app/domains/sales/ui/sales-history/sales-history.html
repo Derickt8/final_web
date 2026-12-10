@@ -2,7 +2,7 @@
     class="overflow-hidden rounded-3xl border border-gray-200 bg-white shadow-xs dark:border-zinc-800 dark:bg-zinc-900"
 >
     <div
-        class="flex items-center justify-between border-b border-gray-200 px-6 py-4 dark:border-zinc-800"
+        class="flex flex-wrap items-center justify-between gap-4 border-b border-gray-200 px-6 py-4 dark:border-zinc-800"
     >
         <h2
             class="flex items-center gap-2 text-lg font-extrabold text-gray-900 dark:text-gray-100"
@@ -10,9 +10,17 @@
             <mat-icon svgIcon="receipt" class="size-5 text-emerald-600" />
             <span>Historial de Ventas</span>
         </h2>
-        <span class="text-xs font-bold text-gray-400">
-            {{ sales().length }} registradas
-        </span>
+        <div class="flex flex-wrap items-center gap-3">
+            <app-search-custom
+                [searchValue]="searchSalesControl()"
+                inputId="searchSalesHistoryInput"
+                ariaLabel="Buscar en historial de ventas"
+                placeholder="Buscar venta por producto, cliente o pago..."
+            />
+            <span class="text-xs font-bold text-gray-400">
+                {{ totalRecordsSales() }} registradas
+            </span>
+        </div>
     </div>
 
     <div class="overflow-x-auto">
@@ -38,7 +46,7 @@
                         <td
                             class="px-6 py-4 whitespace-nowrap text-gray-600 dark:text-gray-300"
                         >
-                            {{ formatDateTime(sale.createdAt) }}
+                            {{ sale.createdAt | date: 'dd/MM/yyyy HH:mm' }}
                         </td>
                         <td class="px-6 py-4 text-gray-700 dark:text-gray-200">
                             {{ sale.user?.fullName ?? '—' }}
@@ -59,9 +67,9 @@
                                         </span>
                                         <span class="text-gray-500">
                                             x{{ si.quantity }} ($
-                                            {{ formatMoney(si.unitPrice) }})
+                                            {{ si.unitPrice | number: '1.2-2' }})
                                         </span>
-                                        @if (hasDiscount(si.discountPercent)) {
+                                        @if (hasDiscountSale(si.discountPercent)) {
                                             <span
                                                 class="ml-1 font-bold text-emerald-600 dark:text-emerald-400"
                                             >
@@ -75,17 +83,17 @@
                         <td
                             class="px-6 py-4 text-right text-gray-600 dark:text-gray-300"
                         >
-                            $ {{ formatMoney(sale.subtotal) }}
+                            $ {{ sale.subtotal | number: '1.2-2' }}
                         </td>
                         <td
                             class="px-6 py-4 text-right font-semibold text-emerald-600 dark:text-emerald-400"
                         >
-                            -$ {{ formatMoney(sale.totalDiscount) }}
+                            -$ {{ sale.totalDiscount | number: '1.2-2' }}
                         </td>
                         <td
                             class="px-6 py-4 text-right font-extrabold text-gray-900 dark:text-gray-100"
                         >
-                            $ {{ formatMoney(sale.total) }}
+                            $ {{ sale.total | number: '1.2-2' }}
                         </td>
                     </tr>
                 } @empty {
@@ -95,7 +103,7 @@
                             class="px-6 py-10 text-center text-sm text-gray-400"
                         >
                             {{
-                                loading()
+                                isLoadingSales()
                                     ? 'Cargando historial de ventas...'
                                     : 'Todavía no hay ventas registradas.'
                             }}
@@ -105,4 +113,12 @@
             </tbody>
         </table>
     </div>
+
+    <app-paginator-custom
+        [totalRecords]="totalRecordsSales()"
+        [pageSize]="pageSizeSales()"
+        [pageIndex]="pageIndexSales()"
+        (pageChange)="pageChange.emit($event)"
+        (pageSizeChange)="pageSizeChange.emit($event)"
+    />
 </section>

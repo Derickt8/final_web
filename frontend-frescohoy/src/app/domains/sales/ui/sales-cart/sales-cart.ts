@@ -1,21 +1,27 @@
 import {
     ChangeDetectionStrategy,
     Component,
+    computed,
     input,
     output,
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
-import type { InventoryItem } from '@/app/core/services/inventory.service';
-import type { PaymentMethod } from '@/app/core/services/payment-methods.service';
-import type { CartLine } from '@/app/domains/sales/models/cart-line.model';
+import type { InventoryItem } from '@/app/core/inventory/inventory.types';
+import type { PaymentMethod } from '@/app/core/payment-methods/payment-method.types';
+import type { CartLine } from '@/app/core/sales/sale.types';
+import type {
+    CustomSelectOption,
+    CustomSelectValue,
+} from '@/app/core/utils/index.type';
+import { CustomSelectComponent } from '@/custom-components/forms/custom-select/custom-select.component';
 
 @Component({
     selector: 'app-sales-cart',
     standalone: true,
     changeDetection: ChangeDetectionStrategy.OnPush,
-    imports: [FormsModule, MatButtonModule, MatIconModule],
+    imports: [FormsModule, MatButtonModule, MatIconModule, CustomSelectComponent],
     templateUrl: './sales-cart.html',
     styleUrl: './sales-cart.css',
 })
@@ -24,9 +30,11 @@ export class SalesCartComponent {
     readonly availableInventory = input.required<InventoryItem[]>();
     readonly paymentMethodId = input.required<string>();
     readonly cartLines = input.required<CartLine[]>();
-    readonly submitting = input<boolean>(false);
+    readonly isSubmittingSale = input<boolean>(false);
 
     readonly paymentMethodChange = output<string>();
+    readonly paymentMethodSearchChange = output<string>();
+    readonly inventorySearchChange = output<string>();
     readonly addLine = output<void>();
     readonly removeLine = output<number>();
     readonly lineInventoryChange = output<{
@@ -40,7 +48,36 @@ export class SalesCartComponent {
     readonly previewClick = output<void>();
     readonly confirmClick = output<void>();
 
-    protected formatInventoryOption(inv: InventoryItem): string {
+    protected readonly paymentMethodOptions = computed<CustomSelectOption[]>(
+        () =>
+            this.paymentMethods().map((pm) => ({
+                label: pm.name,
+                value: pm.id,
+            })),
+    );
+
+    protected readonly inventoryOptions = computed<CustomSelectOption[]>(() =>
+        this.availableInventory().map((inv) => ({
+            label: this.formatInventoryOptionLabel(inv),
+            value: inv.id,
+        })),
+    );
+
+    protected onSelectPaymentMethod(value: CustomSelectValue): void {
+        this.paymentMethodChange.emit(typeof value === 'string' ? value : '');
+    }
+
+    protected onSelectInventoryLine(
+        key: number,
+        value: CustomSelectValue,
+    ): void {
+        this.lineInventoryChange.emit({
+            key,
+            inventoryId: typeof value === 'string' ? value : '',
+        });
+    }
+
+    private formatInventoryOptionLabel(inv: InventoryItem): string {
         const parsed = Number(inv.product.price);
         const price = Number.isFinite(parsed)
             ? parsed.toFixed(2)

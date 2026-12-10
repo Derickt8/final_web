@@ -1,3 +1,5 @@
+import type { Observable } from 'rxjs';
+import { CommonModule } from '@angular/common';
 import type { HttpErrorResponse } from '@angular/common/http';
 import {
     ChangeDetectionStrategy,
@@ -5,14 +7,25 @@ import {
     inject,
     signal,
 } from '@angular/core';
-import { FormsModule } from '@angular/forms';
+import {
+    FormField,
+    email,
+    form,
+    maxLength,
+    minLength,
+    required,
+    submit,
+} from '@angular/forms/signals';
 import { MatButtonModule } from '@angular/material/button';
-import { MatDialogRef } from '@angular/material/dialog';
+import { MatDialogModule, MatDialogRef } from '@angular/material/dialog';
 import { MatIconModule } from '@angular/material/icon';
-import { firstValueFrom } from 'rxjs';
+import { NgxSpinnerService } from 'ngx-spinner';
+import { finalize, firstValueFrom, timeout } from 'rxjs';
 import type { UserRole } from '@/app/core/auth/auth.types';
+import type { User } from '@/app/core/users/user.types';
+import type { CustomSelectOption } from '@/app/core/utils/index.type';
 import { UsersService } from '@/app/core/services/users.service';
-import { validateAndBuildUserPayload } from '@/app/domains/users/utils/user-form.helper';
+import { CustomSelectComponent } from '@/custom-components/forms/custom-select/custom-select.component';
 import { ErrorUtils } from '@/utils/error.utils';
 import { SwalAlertService } from '@/utils/notifications';
 
@@ -20,47 +33,97 @@ import { SwalAlertService } from '@/utils/notifications';
     selector: 'app-create-user',
     standalone: true,
     changeDetection: ChangeDetectionStrategy.OnPush,
-    imports: [FormsModule, MatButtonModule, MatIconModule],
+    imports: [
+        CommonModule,
+        MatDialogModule,
+        MatButtonModule,
+        MatIconModule,
+        FormField,
+        CustomSelectComponent,
+    ],
     templateUrl: './create-user.html',
     styleUrl: './create-user.css',
 })
 export class CreateUserComponent {
-    private readonly _dialogRef = inject(MatDialogRef<CreateUserComponent>);
-    private readonly _service = inject(UsersService);
-    protected readonly fullName = signal('');
-    protected readonly email = signal('');
-    protected readonly role = signal<UserRole>('CUSTOMER');
-    protected readonly password = signal('');
-    protected readonly saving = signal(false);
+    private readonly _dialogRef = inject(
+        MatDialogRef<CreateUserComponent, boolean>,
+        { optional: true },
+    );
+    private readonly _usersService = inject(UsersService);
+    private readonly _ngxSpinnerService = inject(NgxSpinnerService);
 
-    protected close(saved: boolean): void {
-        this._dialogRef.close(saved);
+    protected readonly isSubmittingUser = signal(false);
+    protected readonly roleOptionsUser: CustomSelectOption[] = [
+        { label: 'ADMIN', value: 'ADMIN' },
+        { label: 'CUSTOMER', value: 'CUSTOMER' },
+    ];
+
+    protected readonly createUserModel = signal({
+        fullName: '',
+        email: '',
+        role: 'CUSTOMER' as UserRole,
+        password: '',
+    });
+
+    protected readonly createUserForm = form(this.createUserModel, (field) => {
+        required(field.fullName, {
+            message: 'El nombre completo es obligatorio',
+        });
+        maxLength(field.fullName, 150, { message: 'Máximo 150 caracteres' });
+        required(field.email, { message: 'El correo es obligatorio' });
+        email(field.email, { message: 'Debe ingresar un correo válido' });
+        maxLength(field.email, 150, { message: 'Máximo 150 caracteres' });
+        required(field.role, { message: 'Selecciona un rol' });
+        required(field.password, { message: 'La contraseña es obligatoria' });
+        minLength(field.password, 6, {
+            message: 'La contraseña debe tener al menos 6 caracteres',
+        });
+    });
+
+    protected saveUser(event: Event): void {
+        event.preventDefault();
+        void submit(this.createUserForm, {
+            action: async () => {
+                const model = this.createUserModel();
+                const payload: Partial<User> = {
+                    fullName: model.fullName.trim(),
+                    email: model.email.trim(),
+                    role: model.role,
+                    password: model.password.trim(),
+                };
+
+                this.isSubmittingUser.set(true);
+                void this._ngxSpinnerService.show();
+                try {
+                    await firstValueFrom(
+                        this.createUser$(payload).pipe(
+                            timeout(15000),
+                            finalize(() => void this._ngxSpinnerService.hide()),
+                        ),
+                    );
+                    this._dialogRef?.close(true);
+                } catch (error) {
+                    void SwalAlertService.showError(
+                        ErrorUtils.getErrorMessage(error as HttpErrorResponse),
+                    );
+                } finally {
+                    this.isSubmittingUser.set(false);
+                }
+            },
+            onInvalid: () => {
+                this.createUserForm.fullName().markAsTouched();
+                this.createUserForm.email().markAsTouched();
+                this.createUserForm.role().markAsTouched();
+                this.createUserForm.password().markAsTouched();
+            },
+        });
     }
 
-    protected async save(event: Event): Promise<void> {
-        event.preventDefault();
-        const result = validateAndBuildUserPayload({
-            fullName: this.fullName(),
-            email: this.email(),
-            role: this.role(),
-            password: this.password(),
-            isEdit: false,
-        });
-        if (!result.ok) {
-            void SwalAlertService.showWarning(result.error);
-            return;
-        }
+    protected closeUserModal(saved: boolean): void {
+        this._dialogRef?.close(saved);
+    }
 
-        this.saving.set(true);
-        try {
-            await firstValueFrom(this._service.create(result.payload));
-            this._dialogRef.close(true);
-        } catch (error) {
-            void SwalAlertService.showError(
-                ErrorUtils.getErrorMessage(error as HttpErrorResponse),
-            );
-        } finally {
-            this.saving.set(false);
-        }
+    private createUser$(payload: Partial<User>): Observable<User> {
+        return this._usersService.create(payload);
     }
 }

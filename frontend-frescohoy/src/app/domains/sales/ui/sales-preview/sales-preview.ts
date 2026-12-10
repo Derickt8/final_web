@@ -1,24 +1,20 @@
+import { DecimalPipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 import { MatIconModule } from '@angular/material/icon';
-import type { SalePreviewResult } from '@/app/core/services/sales.service';
+import type { SalePreviewResult } from '@/app/core/sales/sale.types';
 
 @Component({
     selector: 'app-sales-preview',
     standalone: true,
     changeDetection: ChangeDetectionStrategy.OnPush,
-    imports: [MatIconModule],
+    imports: [DecimalPipe, MatIconModule],
     templateUrl: './sales-preview.html',
     styleUrl: './sales-preview.css',
 })
 export class SalesPreviewComponent {
-    readonly preview = input<SalePreviewResult | null>(null);
+    readonly previewSale = input<SalePreviewResult | null>(null);
 
-    protected formatMoney(val: string | number): string {
-        const parsed = Number(val);
-        return Number.isFinite(parsed) ? parsed.toFixed(2) : String(val);
-    }
-
-    protected hasDiscount(percent: string): boolean {
+    protected hasDiscountSale(percent: string): boolean {
         return Number(percent) > 0;
     }
 }

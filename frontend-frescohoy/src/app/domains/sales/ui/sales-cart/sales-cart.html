@@ -21,67 +21,42 @@
         </button>
     </div>
 
-    <div class="flex flex-col gap-1.5">
-        <label
-            for="salePaymentMethodSelect"
-            class="px-1 text-xs font-bold text-gray-500 uppercase"
-        >
-            Método de pago *
-        </label>
-        <select
-            id="salePaymentMethodSelect"
-            name="paymentMethodId"
-            [ngModel]="paymentMethodId()"
-            (ngModelChange)="paymentMethodChange.emit($event)"
-            class="w-full rounded-2xl border border-gray-200 bg-white px-4 py-2.5 text-sm outline-none focus:ring-2 focus:ring-emerald-500 dark:border-zinc-800 dark:bg-zinc-950"
-        >
-            <option value="" disabled>
-                Selecciona un método de pago
-            </option>
-            @for (pm of paymentMethods(); track pm.id) {
-                <option [value]="pm.id">{{ pm.name }}</option>
-            }
-        </select>
-    </div>
+    <app-custom-select
+        [value]="paymentMethodId()"
+        [options]="paymentMethodOptions()"
+        label="Método de pago"
+        placeholder="Selecciona un método de pago"
+        [required]="true"
+        [searchable]="true"
+        selectId="salePaymentMethodSelect"
+        (searchChange)="paymentMethodSearchChange.emit($event)"
+        (selectionChange)="onSelectPaymentMethod($event)"
+    />
 
     <div class="flex flex-col gap-3">
         @for (line of cartLines(); track line.key) {
             <div
                 class="grid grid-cols-1 gap-3 rounded-2xl border border-gray-100 bg-gray-50/70 p-3 sm:grid-cols-12 dark:border-zinc-800 dark:bg-zinc-950/60"
             >
-                <div class="flex flex-col gap-1 sm:col-span-8">
-                    <label
-                        [attr.for]="'lineInv-' + line.key"
-                        class="px-1 text-[11px] font-bold text-gray-500 uppercase"
-                    >
-                        Lote / Producto
-                    </label>
-                    <select
-                        [id]="'lineInv-' + line.key"
-                        [ngModel]="line.inventoryId"
-                        (ngModelChange)="
-                            lineInventoryChange.emit({
-                                key: line.key,
-                                inventoryId: $event,
-                            })
+                <div class="sm:col-span-8">
+                    <app-custom-select
+                        [value]="line.inventoryId"
+                        [options]="inventoryOptions()"
+                        label="Lote / Producto"
+                        placeholder="Selecciona producto disponible..."
+                        [searchable]="true"
+                        [selectId]="'lineInv-' + line.key"
+                        (searchChange)="inventorySearchChange.emit($event)"
+                        (selectionChange)="
+                            onSelectInventoryLine(line.key, $event)
                         "
-                        class="w-full rounded-xl border border-gray-200 bg-white px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-emerald-500 dark:border-zinc-800 dark:bg-zinc-900"
-                    >
-                        <option value="" disabled>
-                            Selecciona producto disponible...
-                        </option>
-                        @for (inv of availableInventory(); track inv.id) {
-                            <option [value]="inv.id">
-                                {{ formatInventoryOption(inv) }}
-                            </option>
-                        }
-                    </select>
+                    />
                 </div>
 
-                <div class="flex flex-col gap-1 sm:col-span-3">
+                <div class="flex flex-col gap-1.5 sm:col-span-3">
                     <label
                         [attr.for]="'lineQty-' + line.key"
-                        class="px-1 text-[11px] font-bold text-gray-500 uppercase"
+                        class="px-1 text-xs font-bold text-gray-500 uppercase dark:text-gray-400"
                     >
                         Cant.
                     </label>
@@ -97,11 +72,11 @@
                                 quantity: $event,
                             })
                         "
-                        class="w-full rounded-xl border border-gray-200 bg-white px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-emerald-500 dark:border-zinc-800 dark:bg-zinc-900"
+                        class="w-full rounded-2xl border border-gray-200 bg-white px-3 py-2.5 text-sm outline-none focus:ring-2 focus:ring-emerald-500 dark:border-zinc-800 dark:bg-zinc-900"
                     />
                 </div>
 
-                <div class="flex items-end justify-end sm:col-span-1">
+                <div class="flex items-end justify-end pb-1 sm:col-span-1">
                     <button
                         type="button"
                         (click)="removeLine.emit(line.key)"
@@ -123,7 +98,7 @@
         <button
             type="button"
             (click)="previewClick.emit()"
-            [disabled]="submitting()"
+            [disabled]="isSubmittingSale()"
             class="flex cursor-pointer items-center gap-2 rounded-2xl border border-emerald-600 px-5 py-2.5 text-sm font-bold text-emerald-700 hover:bg-emerald-50 disabled:opacity-50 dark:text-emerald-300 dark:hover:bg-emerald-950/40"
         >
             <mat-icon svgIcon="calculator" class="size-4" />
@@ -132,7 +107,7 @@
         <button
             type="button"
             (click)="confirmClick.emit()"
-            [disabled]="submitting()"
+            [disabled]="isSubmittingSale()"
             class="flex cursor-pointer items-center gap-2 rounded-2xl bg-emerald-600 px-5 py-2.5 text-sm font-bold text-white shadow-sm hover:bg-emerald-700 disabled:opacity-50"
         >
             <mat-icon svgIcon="check" class="size-4" />

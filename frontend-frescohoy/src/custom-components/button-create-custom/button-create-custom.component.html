@@ -1,0 +1,9 @@
+<button
+    type="button"
+    [class]="config().class"
+    [disabled]="disabled()"
+    (click)="clicked.emit()"
+>
+    <mat-icon [svgIcon]="config().icon" class="size-4" />
+    <span>{{ config().title }}</span>
+</button>

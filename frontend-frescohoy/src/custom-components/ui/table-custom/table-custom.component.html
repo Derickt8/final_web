@@ -1,0 +1,98 @@
+<div class="overflow-x-auto">
+    <table class="w-full text-left text-sm">
+        <thead
+            class="border-b border-gray-200 bg-gray-50 text-xs font-bold text-gray-500 uppercase dark:border-zinc-800 dark:bg-zinc-950"
+        >
+            <tr>
+                @for (col of columnDefs(); track col.field) {
+                    <th [class]="col.headerClass">
+                        {{ col.header }}
+                    </th>
+                }
+                @if (hasActionsColumn()) {
+                    <th class="px-6 py-4 text-right">
+                        {{ actionsHeader() }}
+                    </th>
+                }
+            </tr>
+        </thead>
+        <tbody class="divide-y divide-gray-100 dark:divide-zinc-800">
+            @for (row of tableRows(); track trackRow(row, $index)) {
+                <tr class="hover:bg-gray-50/70 dark:hover:bg-zinc-800/40">
+                    @for (col of columnDefs(); track col.field) {
+                        <td [class]="col.cellClass">
+                            @if (getCellResult(row, col); as cell) {
+                                <div class="flex flex-col gap-0.5">
+                                    <span
+                                        class="inline-flex items-center gap-1.5"
+                                        [class]="cell.class ?? ''"
+                                        [ngClass]="cell.ngClass ?? ''"
+                                        [title]="cell.title ?? ''"
+                                    >
+                                        @if (cell.svgIcon) {
+                                            <mat-icon
+                                                [svgIcon]="cell.svgIcon"
+                                                [class]="
+                                                    cell.iconClass ?? 'size-4'
+                                                "
+                                            />
+                                        }
+                                        <span>{{ cell.text }}</span>
+                                    </span>
+                                    @if (cell.secondaryText) {
+                                        <span
+                                            [class]="
+                                                cell.secondaryClass ??
+                                                'text-xs text-gray-500 dark:text-gray-400'
+                                            "
+                                        >
+                                            {{ cell.secondaryText }}
+                                        </span>
+                                    }
+                                </div>
+                            } @else {
+                                <span>{{ readRawField(row, col.field) }}</span>
+                            }
+                        </td>
+                    }
+                    @if (hasActionsColumn()) {
+                        <td class="px-6 py-4 text-right">
+                            <div class="inline-flex items-center gap-2">
+                                @for (
+                                    actionItem of getRowActions(row);
+                                    track actionItem.label
+                                ) {
+                                    <button
+                                        type="button"
+                                        (click)="
+                                            triggerAction(actionItem, row)
+                                        "
+                                        [class]="actionItem.class"
+                                        [attr.aria-label]="actionItem.label"
+                                        [title]="actionItem.label"
+                                    >
+                                        <mat-icon
+                                            [svgIcon]="actionItem.svgIcon"
+                                            class="size-4"
+                                        />
+                                    </button>
+                                }
+                            </div>
+                        </td>
+                    }
+                </tr>
+            } @empty {
+                <tr>
+                    <td
+                        [attr.colspan]="
+                            columnDefs().length + (hasActionsColumn() ? 1 : 0)
+                        "
+                        class="px-6 py-10 text-center text-sm text-gray-400"
+                    >
+                        {{ isLoading() ? 'Cargando datos...' : emptyMessage() }}
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

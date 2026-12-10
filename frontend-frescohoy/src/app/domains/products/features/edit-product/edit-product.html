@@ -1,7 +1,7 @@
 <div
-    class="flex w-full flex-col gap-5 rounded-3xl bg-white p-6 dark:bg-zinc-900"
+    class="flex max-h-[92vh] w-full max-w-3xl flex-col gap-6 overflow-hidden rounded-3xl bg-white p-6 dark:bg-zinc-900"
 >
-    <div
+    <header
         class="flex items-center justify-between border-b border-gray-200 pb-4 dark:border-zinc-800"
     >
         <div>
@@ -17,32 +17,44 @@
         <button
             type="button"
             mat-icon-button
-            (click)="close(false)"
+            (click)="closeProductModal(false)"
             aria-label="Cerrar modal"
         >
             <mat-icon svgIcon="x" class="h-5 w-5 text-gray-500" />
         </button>
-    </div>
+    </header>
 
-    <form (submit)="save($event)" class="flex flex-col gap-4">
+    <form
+        (submit)="saveProduct($event)"
+        class="flex flex-col gap-4 overflow-y-auto pr-1"
+    >
         <div class="flex flex-col gap-1.5">
-            <label
-                for="editProductNameInput"
-                class="px-1 text-xs font-bold text-gray-500 uppercase"
-            >
-                Nombre *
-            </label>
+            <div class="flex items-center justify-between px-1">
+                <label
+                    for="editProductNameInput"
+                    class="text-xs font-bold text-gray-500 uppercase"
+                >
+                    Nombre *
+                </label>
+                <span class="text-xs font-medium text-gray-400">
+                    {{ editProductModel().name.length }}/150
+                </span>
+            </div>
             <input
                 id="editProductNameInput"
-                name="name"
                 type="text"
-                required
-                maxlength="120"
-                [ngModel]="name()"
-                (ngModelChange)="name.set($event)"
+                [formField]="editProductForm.name"
                 placeholder="Ej. Leche entera UHT, Detergente líquido..."
                 class="w-full rounded-2xl border border-gray-200 bg-white px-4 py-2.5 text-sm outline-none focus:ring-2 focus:ring-emerald-500 dark:border-zinc-800 dark:bg-zinc-950"
             />
+            @if (
+                editProductForm.name().touched() &&
+                editProductForm.name().invalid()
+            ) {
+                <span class="px-1 text-xs font-medium text-red-600">
+                    {{ editProductForm.name().errors()[0]?.message }}
+                </span>
+            }
         </div>
 
         <div class="flex flex-col gap-1.5">
@@ -54,73 +66,33 @@
             </label>
             <textarea
                 id="editProductDescriptionInput"
-                name="description"
                 rows="2"
-                [ngModel]="description()"
-                (ngModelChange)="description.set($event)"
+                [formField]="editProductForm.description"
                 placeholder="Descripción opcional del producto..."
                 class="w-full rounded-2xl border border-gray-200 bg-white px-4 py-2.5 text-sm outline-none focus:ring-2 focus:ring-emerald-500 dark:border-zinc-800 dark:bg-zinc-950"
             ></textarea>
         </div>
 
         <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <div class="flex flex-col gap-1.5">
-                <label
-                    for="editProductCategorySelect"
-                    class="px-1 text-xs font-bold text-gray-500 uppercase"
-                >
-                    Categoría *
-                </label>
-                <select
-                    id="editProductCategorySelect"
-                    name="categoryId"
-                    required
-                    [ngModel]="categoryId()"
-                    (ngModelChange)="categoryId.set($event)"
-                    class="w-full rounded-2xl border border-gray-200 bg-white px-4 py-2.5 text-sm outline-none focus:ring-2 focus:ring-emerald-500 dark:border-zinc-800 dark:bg-zinc-950"
-                >
-                    <option value="" disabled>
-                        Selecciona una categoría
-                    </option>
-                    @for (cat of data.categories; track cat.id) {
-                        @if (cat.isActive || cat.id === categoryId()) {
-                            <option [value]="cat.id">
-                                {{ cat.name }}
-                                {{ !cat.isActive ? '(Inactiva)' : '' }}
-                            </option>
-                        }
-                    }
-                </select>
-            </div>
+            <app-custom-select
+                [formField]="editProductForm.categoryId"
+                [options]="categoryOptionsProduct()"
+                label="Categoría"
+                placeholder="Selecciona una categoría"
+                [searchable]="true"
+                selectId="editProductCategorySelect"
+                (searchChange)="onSearchCategoriesProduct($event)"
+            />
 
-            <div class="flex flex-col gap-1.5">
-                <label
-                    for="editProductUnitSelect"
-                    class="px-1 text-xs font-bold text-gray-500 uppercase"
-                >
-                    Unidad *
-                </label>
-                <select
-                    id="editProductUnitSelect"
-                    name="unitId"
-                    required
-                    [ngModel]="unitId()"
-                    (ngModelChange)="unitId.set($event)"
-                    class="w-full rounded-2xl border border-gray-200 bg-white px-4 py-2.5 text-sm outline-none focus:ring-2 focus:ring-emerald-500 dark:border-zinc-800 dark:bg-zinc-950"
-                >
-                    <option value="" disabled>
-                        Selecciona una unidad
-                    </option>
-                    @for (unit of data.units; track unit.id) {
-                        @if (unit.isActive || unit.id === unitId()) {
-                            <option [value]="unit.id">
-                                {{ unit.name }}
-                                {{ !unit.isActive ? '(Inactiva)' : '' }}
-                            </option>
-                        }
-                    }
-                </select>
-            </div>
+            <app-custom-select
+                [formField]="editProductForm.unitId"
+                [options]="unitOptionsProduct()"
+                label="Unidad"
+                placeholder="Selecciona una unidad"
+                [searchable]="true"
+                selectId="editProductUnitSelect"
+                (searchChange)="onSearchUnitsProduct($event)"
+            />
         </div>
 
         <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -133,16 +105,20 @@
                 </label>
                 <input
                     id="editProductPriceInput"
-                    name="price"
                     type="number"
-                    required
-                    min="0.01"
                     step="0.01"
-                    [ngModel]="price()"
-                    (ngModelChange)="price.set($event)"
+                    [formField]="editProductForm.price"
                     placeholder="0.00"
                     class="w-full rounded-2xl border border-gray-200 bg-white px-4 py-2.5 text-sm outline-none focus:ring-2 focus:ring-emerald-500 dark:border-zinc-800 dark:bg-zinc-950"
                 />
+                @if (
+                    editProductForm.price().touched() &&
+                    editProductForm.price().invalid()
+                ) {
+                    <span class="px-1 text-xs font-medium text-red-600">
+                        {{ editProductForm.price().errors()[0]?.message }}
+                    </span>
+                }
             </div>
 
             <div class="flex items-end pb-1">
@@ -152,10 +128,8 @@
                 >
                     <input
                         id="editProductPerishableCheck"
-                        name="isPerishable"
                         type="checkbox"
-                        [ngModel]="isPerishable()"
-                        (ngModelChange)="isPerishable.set($event)"
+                        [formField]="editProductForm.isPerishable"
                         class="size-4 accent-emerald-600"
                     />
                     <span>Es perecible (requiere caducidad)</span>
@@ -163,24 +137,28 @@
             </div>
         </div>
 
-        <div
+        <footer
             class="flex justify-end gap-3 border-t border-gray-100 pt-4 dark:border-zinc-800"
         >
             <button
                 type="button"
-                (click)="close(false)"
+                (click)="closeProductModal(false)"
                 class="cursor-pointer rounded-2xl bg-gray-100 px-5 py-2.5 text-sm font-bold text-gray-700 hover:bg-gray-200 dark:bg-zinc-800 dark:text-gray-200"
             >
                 Cancelar
             </button>
             <button
                 type="submit"
-                [disabled]="saving()"
+                [disabled]="isSubmittingProduct()"
                 class="flex cursor-pointer items-center gap-2 rounded-2xl bg-emerald-600 px-6 py-2.5 text-sm font-bold text-white shadow-sm hover:bg-emerald-700 disabled:opacity-50"
             >
                 <mat-icon svgIcon="check" class="h-4 w-4" />
-                <span>{{ saving() ? 'Guardando...' : 'Actualizar' }}</span>
+                <span>
+                    {{
+                        isSubmittingProduct() ? 'Guardando...' : 'Actualizar'
+                    }}
+                </span>
             </button>
-        </div>
+        </footer>
     </form>
 </div>

@@ -1,7 +1,7 @@
 <div
-    class="flex w-full flex-col gap-5 rounded-3xl bg-white p-6 dark:bg-zinc-900"
+    class="flex max-h-[92vh] w-full max-w-3xl flex-col gap-6 overflow-hidden rounded-3xl bg-white p-6 dark:bg-zinc-900"
 >
-    <div
+    <header
         class="flex items-center justify-between border-b border-gray-200 pb-4 dark:border-zinc-800"
     >
         <div>
@@ -17,33 +17,45 @@
         <button
             type="button"
             mat-icon-button
-            (click)="close(false)"
+            (click)="closeDiscountRuleModal(false)"
             aria-label="Cerrar modal"
         >
             <mat-icon svgIcon="x" class="h-5 w-5 text-gray-500" />
         </button>
-    </div>
+    </header>
 
-    <form (submit)="save($event)" class="flex flex-col gap-4">
+    <form
+        (submit)="saveDiscountRule($event)"
+        class="flex flex-col gap-4 overflow-y-auto pr-1"
+    >
         <div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
             <div class="flex flex-col gap-1.5 sm:col-span-2">
-                <label
-                    for="createRuleNameInput"
-                    class="px-1 text-xs font-bold text-gray-500 uppercase"
-                >
-                    Nombre de la regla *
-                </label>
+                <div class="flex items-center justify-between px-1">
+                    <label
+                        for="createRuleNameInput"
+                        class="text-xs font-bold text-gray-500 uppercase"
+                    >
+                        Nombre de la regla *
+                    </label>
+                    <span class="text-xs font-medium text-gray-400">
+                        {{ createDiscountRuleModel().name.length }}/150
+                    </span>
+                </div>
                 <input
                     id="createRuleNameInput"
-                    name="name"
                     type="text"
-                    required
-                    maxlength="120"
-                    [ngModel]="name()"
-                    (ngModelChange)="name.set($event)"
+                    [formField]="createDiscountRuleForm.name"
                     placeholder="Ej. >3 cajas con Tarjeta"
                     class="w-full rounded-2xl border border-gray-200 bg-white px-4 py-2.5 text-sm outline-none focus:ring-2 focus:ring-emerald-500 dark:border-zinc-800 dark:bg-zinc-950"
                 />
+                @if (
+                    createDiscountRuleForm.name().touched() &&
+                    createDiscountRuleForm.name().invalid()
+                ) {
+                    <span class="px-1 text-xs font-medium text-red-600">
+                        {{ createDiscountRuleForm.name().errors()[0]?.message }}
+                    </span>
+                }
             </div>
 
             <div class="flex flex-col gap-1.5">
@@ -55,17 +67,24 @@
                 </label>
                 <input
                     id="createRulePercentInput"
-                    name="discountPercent"
                     type="number"
-                    required
-                    min="0.01"
-                    max="100"
                     step="0.01"
-                    [ngModel]="discountPercent()"
-                    (ngModelChange)="discountPercent.set($event)"
+                    [formField]="createDiscountRuleForm.discountPercent"
                     placeholder="Ej. 15"
                     class="w-full rounded-2xl border border-gray-200 bg-white px-4 py-2.5 text-sm outline-none focus:ring-2 focus:ring-emerald-500 dark:border-zinc-800 dark:bg-zinc-950"
                 />
+                @if (
+                    createDiscountRuleForm.discountPercent().touched() &&
+                    createDiscountRuleForm.discountPercent().invalid()
+                ) {
+                    <span class="px-1 text-xs font-medium text-red-600">
+                        {{
+                            createDiscountRuleForm
+                                .discountPercent()
+                                .errors()[0]?.message
+                        }}
+                    </span>
+                }
             </div>
         </div>
 
@@ -78,74 +97,41 @@
         </div>
 
         <div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
-            <div class="flex flex-col gap-1.5">
-                <label
-                    for="createRuleCategorySelect"
-                    class="px-1 text-xs font-bold text-gray-500 uppercase"
-                >
-                    Categoría
-                </label>
-                <select
-                    id="createRuleCategorySelect"
-                    name="categoryId"
-                    [ngModel]="categoryId()"
-                    (ngModelChange)="categoryId.set($event)"
-                    class="w-full rounded-2xl border border-gray-200 bg-white px-4 py-2.5 text-sm outline-none focus:ring-2 focus:ring-emerald-500 dark:border-zinc-800 dark:bg-zinc-950"
-                >
-                    <option value="">Cualquiera</option>
-                    @for (cat of data.categories; track cat.id) {
-                        @if (cat.isActive) {
-                            <option [value]="cat.id">{{ cat.name }}</option>
-                        }
-                    }
-                </select>
-            </div>
+            <app-custom-select
+                [formField]="createDiscountRuleForm.categoryId"
+                [options]="categoryOptionsDiscountRule()"
+                label="Categoría"
+                emptyLabel="Cualquiera"
+                emptyValue=""
+                placeholder="Cualquiera"
+                [searchable]="true"
+                selectId="createRuleCategorySelect"
+                (searchChange)="onSearchCategoriesDiscountRule($event)"
+            />
 
-            <div class="flex flex-col gap-1.5">
-                <label
-                    for="createRuleUnitSelect"
-                    class="px-1 text-xs font-bold text-gray-500 uppercase"
-                >
-                    Unidad
-                </label>
-                <select
-                    id="createRuleUnitSelect"
-                    name="unitId"
-                    [ngModel]="unitId()"
-                    (ngModelChange)="unitId.set($event)"
-                    class="w-full rounded-2xl border border-gray-200 bg-white px-4 py-2.5 text-sm outline-none focus:ring-2 focus:ring-emerald-500 dark:border-zinc-800 dark:bg-zinc-950"
-                >
-                    <option value="">Cualquiera</option>
-                    @for (unit of data.units; track unit.id) {
-                        @if (unit.isActive) {
-                            <option [value]="unit.id">{{ unit.name }}</option>
-                        }
-                    }
-                </select>
-            </div>
+            <app-custom-select
+                [formField]="createDiscountRuleForm.unitId"
+                [options]="unitOptionsDiscountRule()"
+                label="Unidad"
+                emptyLabel="Cualquiera"
+                emptyValue=""
+                placeholder="Cualquiera"
+                [searchable]="true"
+                selectId="createRuleUnitSelect"
+                (searchChange)="onSearchUnitsDiscountRule($event)"
+            />
 
-            <div class="flex flex-col gap-1.5">
-                <label
-                    for="createRulePaymentSelect"
-                    class="px-1 text-xs font-bold text-gray-500 uppercase"
-                >
-                    Método de pago
-                </label>
-                <select
-                    id="createRulePaymentSelect"
-                    name="paymentMethodId"
-                    [ngModel]="paymentMethodId()"
-                    (ngModelChange)="paymentMethodId.set($event)"
-                    class="w-full rounded-2xl border border-gray-200 bg-white px-4 py-2.5 text-sm outline-none focus:ring-2 focus:ring-emerald-500 dark:border-zinc-800 dark:bg-zinc-950"
-                >
-                    <option value="">Cualquiera</option>
-                    @for (pm of data.paymentMethods; track pm.id) {
-                        @if (pm.isActive) {
-                            <option [value]="pm.id">{{ pm.name }}</option>
-                        }
-                    }
-                </select>
-            </div>
+            <app-custom-select
+                [formField]="createDiscountRuleForm.paymentMethodId"
+                [options]="paymentMethodOptionsDiscountRule()"
+                label="Método de pago"
+                emptyLabel="Cualquiera"
+                emptyValue=""
+                placeholder="Cualquiera"
+                [searchable]="true"
+                selectId="createRulePaymentSelect"
+                (searchChange)="onSearchPaymentMethodsDiscountRule($event)"
+            />
         </div>
 
         <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -158,15 +144,23 @@
                 </label>
                 <input
                     id="createRuleMinQtyInput"
-                    name="minQuantity"
                     type="number"
-                    min="1"
                     step="1"
-                    [ngModel]="minQuantity()"
-                    (ngModelChange)="minQuantity.set($event)"
+                    [formField]="createDiscountRuleForm.minQuantity"
                     placeholder="Sin mínimo"
                     class="w-full rounded-2xl border border-gray-200 bg-white px-4 py-2.5 text-sm outline-none focus:ring-2 focus:ring-emerald-500 dark:border-zinc-800 dark:bg-zinc-950"
                 />
+                @if (
+                    createDiscountRuleForm.minQuantity().touched() &&
+                    createDiscountRuleForm.minQuantity().invalid()
+                ) {
+                    <span class="px-1 text-xs font-medium text-red-600">
+                        {{
+                            createDiscountRuleForm.minQuantity().errors()[0]
+                                ?.message
+                        }}
+                    </span>
+                }
             </div>
 
             <div class="flex flex-col gap-1.5">
@@ -178,36 +172,49 @@
                 </label>
                 <input
                     id="createRuleMaxDaysInput"
-                    name="maxDaysToExpire"
                     type="number"
-                    min="0"
                     step="1"
-                    [ngModel]="maxDaysToExpire()"
-                    (ngModelChange)="maxDaysToExpire.set($event)"
+                    [formField]="createDiscountRuleForm.maxDaysToExpire"
                     placeholder="Sin límite de días"
                     class="w-full rounded-2xl border border-gray-200 bg-white px-4 py-2.5 text-sm outline-none focus:ring-2 focus:ring-emerald-500 dark:border-zinc-800 dark:bg-zinc-950"
                 />
+                @if (
+                    createDiscountRuleForm.maxDaysToExpire().touched() &&
+                    createDiscountRuleForm.maxDaysToExpire().invalid()
+                ) {
+                    <span class="px-1 text-xs font-medium text-red-600">
+                        {{
+                            createDiscountRuleForm
+                                .maxDaysToExpire()
+                                .errors()[0]?.message
+                        }}
+                    </span>
+                }
             </div>
         </div>
 
-        <div
+        <footer
             class="flex justify-end gap-3 border-t border-gray-100 pt-4 dark:border-zinc-800"
         >
             <button
                 type="button"
-                (click)="close(false)"
+                (click)="closeDiscountRuleModal(false)"
                 class="cursor-pointer rounded-2xl bg-gray-100 px-5 py-2.5 text-sm font-bold text-gray-700 hover:bg-gray-200 dark:bg-zinc-800 dark:text-gray-200"
             >
                 Cancelar
             </button>
             <button
                 type="submit"
-                [disabled]="saving()"
+                [disabled]="isSubmittingDiscountRule()"
                 class="flex cursor-pointer items-center gap-2 rounded-2xl bg-emerald-600 px-6 py-2.5 text-sm font-bold text-white shadow-sm hover:bg-emerald-700 disabled:opacity-50"
             >
                 <mat-icon svgIcon="check" class="h-4 w-4" />
-                <span>{{ saving() ? 'Guardando...' : 'Guardar' }}</span>
+                <span>
+                    {{
+                        isSubmittingDiscountRule() ? 'Guardando...' : 'Guardar'
+                    }}
+                </span>
             </button>
-        </div>
+        </footer>
     </form>
 </div>

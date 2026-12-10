@@ -1,6 +1,6 @@
-<div class="mx-auto flex max-w-6xl flex-col gap-6 p-6">
-    <div
-        class="flex flex-wrap items-center justify-between gap-4 rounded-3xl border border-gray-200 bg-white p-6 shadow-xs dark:border-zinc-800 dark:bg-zinc-900"
+<div class="flex w-full flex-col gap-6 p-6 sm:p-10">
+    <header
+        class="flex flex-col gap-4 border-b border-gray-200 pb-6 lg:flex-row lg:items-center lg:justify-between dark:border-zinc-800"
     >
         <div>
             <div
@@ -13,124 +13,50 @@
             </h1>
         </div>
         <div class="flex flex-wrap items-center gap-3">
-            <div class="relative">
-                <label for="searchUnits" class="sr-only">
-                    Buscar unidad
-                </label>
-                <input
-                    id="searchUnits"
-                    type="text"
-                    [ngModel]="search()"
-                    (ngModelChange)="search.set($event)"
-                    placeholder="Buscar unidad..."
-                    class="rounded-2xl border border-gray-200 bg-gray-50 py-2.5 pr-4 pl-9 text-sm outline-none focus:ring-2 focus:ring-emerald-500 dark:border-zinc-800 dark:bg-zinc-950"
-                />
-                <mat-icon
-                    svgIcon="search"
-                    class="pointer-events-none absolute top-3 left-3 size-4 text-gray-400"
+            <app-search-custom
+                [searchValue]="searchUnitControl"
+                inputId="searchUnitInput"
+                ariaLabel="Buscar unidad"
+                placeholder="Buscar unidad..."
+            />
+            <div class="w-44">
+                <app-custom-select
+                    [control]="filterUnitForm.controls.status"
+                    [options]="statusUnitOptions"
+                    emptyLabel="Todos los estados"
+                    emptyValue=""
+                    placeholder="Estado"
+                    selectId="filterUnitStatusSelect"
                 />
             </div>
-            <button
-                type="button"
-                (click)="openCreate()"
-                class="flex cursor-pointer items-center gap-2 rounded-2xl bg-emerald-600 px-5 py-2.5 text-sm font-bold text-white shadow-sm hover:bg-emerald-700"
-            >
-                <mat-icon svgIcon="plus" class="size-4" />
-                <span>Nueva Unidad</span>
-            </button>
+            <app-button-create-custom
+                [config]="createButtonConfig"
+                (clicked)="openCreateUnitModal()"
+            />
         </div>
-    </div>
+    </header>
 
-    <div
+    <section class="grid grid-cols-1 gap-4 sm:grid-cols-3">
+        @for (card of statCardsUnit(); track card.title) {
+            <app-card-custom [card]="card" />
+        }
+    </section>
+
+    <section
         class="overflow-hidden rounded-3xl border border-gray-200 bg-white shadow-xs dark:border-zinc-800 dark:bg-zinc-900"
     >
-        <div class="overflow-x-auto">
-            <table class="w-full text-left text-sm">
-                <thead
-                    class="border-b border-gray-200 bg-gray-50 text-xs font-bold text-gray-500 uppercase dark:border-zinc-800 dark:bg-zinc-950"
-                >
-                    <tr>
-                        <th class="px-6 py-4">Nombre</th>
-                        <th class="px-6 py-4">Estado</th>
-                        <th class="px-6 py-4 text-right">Acciones</th>
-                    </tr>
-                </thead>
-                <tbody class="divide-y divide-gray-100 dark:divide-zinc-800">
-                    @for (item of filtered(); track item.id) {
-                        <tr
-                            class="hover:bg-gray-50/70 dark:hover:bg-zinc-800/40"
-                        >
-                            <td
-                                class="px-6 py-4 font-semibold text-gray-900 dark:text-gray-100"
-                            >
-                                {{ item.name }}
-                            </td>
-                            <td class="px-6 py-4">
-                                <span
-                                    class="inline-flex rounded-full px-3 py-1 text-xs font-bold"
-                                    [class]="
-                                        item.isActive
-                                            ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300'
-                                            : 'bg-gray-100 text-gray-600 dark:bg-zinc-800 dark:text-gray-400'
-                                    "
-                                >
-                                    {{ item.isActive ? 'Activa' : 'Inactiva' }}
-                                </span>
-                            </td>
-                            <td class="px-6 py-4 text-right">
-                                <div class="inline-flex items-center gap-2">
-                                    <button
-                                        type="button"
-                                        (click)="openEdit(item)"
-                                        class="cursor-pointer rounded-xl border border-gray-200 p-2 text-gray-600 hover:bg-gray-100 dark:border-zinc-700 dark:text-gray-300 dark:hover:bg-zinc-800"
-                                        aria-label="Editar unidad"
-                                    >
-                                        <mat-icon
-                                            svgIcon="pencil"
-                                            class="size-4"
-                                        />
-                                    </button>
-                                    <button
-                                        type="button"
-                                        (click)="toggleStatus(item)"
-                                        class="cursor-pointer rounded-xl border border-gray-200 p-2 text-amber-600 hover:bg-amber-50 dark:border-zinc-700 dark:hover:bg-amber-950/30"
-                                        aria-label="Cambiar estado"
-                                    >
-                                        <mat-icon
-                                            svgIcon="power"
-                                            class="size-4"
-                                        />
-                                    </button>
-                                    <button
-                                        type="button"
-                                        (click)="remove(item)"
-                                        class="cursor-pointer rounded-xl border border-gray-200 p-2 text-red-600 hover:bg-red-50 dark:border-zinc-700 dark:hover:bg-red-950/30"
-                                        aria-label="Eliminar unidad"
-                                    >
-                                        <mat-icon
-                                            svgIcon="trash-2"
-                                            class="size-4"
-                                        />
-                                    </button>
-                                </div>
-                            </td>
-                        </tr>
-                    } @empty {
-                        <tr>
-                            <td
-                                colspan="3"
-                                class="px-6 py-10 text-center text-sm text-gray-400"
-                            >
-                                {{
-                                    loading()
-                                        ? 'Cargando unidades...'
-                                        : 'No hay unidades registradas.'
-                                }}
-                            </td>
-                        </tr>
-                    }
-                </tbody>
-            </table>
-        </div>
-    </div>
+        <app-table-custom
+            [columnDefs]="columnDefsUnit"
+            [dataSource]="dataSourceUnit"
+            [isLoading]="isLoadingUnit()"
+            emptyMessage="No hay unidades registradas."
+        />
+        <app-paginator-custom
+            [totalRecords]="totalRecordsUnit()"
+            [pageSize]="pageSizeUnit()"
+            [pageIndex]="pageIndexUnit()"
+            (pageChange)="onPageChangeUnit($event)"
+            (pageSizeChange)="onPageSizeChangeUnit($event)"
+        />
+    </section>
 </div>

@@ -1,65 +1,71 @@
 import type { Observable } from 'rxjs';
 import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
-import type { Category } from '@/app/core/services/categories.service';
-import type { PaymentMethod } from '@/app/core/services/payment-methods.service';
-import type { Unit } from '@/app/core/services/units.service';
+import { map } from 'rxjs';
+import type {
+    DiscountRule,
+    DiscountRuleResponse,
+} from '@/app/core/discount-rules/discount-rule.types';
+import { paginateAndFilter } from '@/app/core/utils/pagination.utils';
 import { environment } from '@/environments/environment';
-
-export type DiscountRule = {
-    id: string;
-    name: string;
-    discountPercent: string;
-    categoryId: string | null;
-    unitId: string | null;
-    paymentMethodId: string | null;
-    category: Category | null;
-    unit: Unit | null;
-    paymentMethod: PaymentMethod | null;
-    minQuantity: number | null;
-    maxDaysToExpire: number | null;
-    isActive: boolean;
-    createdAt: string;
-    updatedAt: string;
-};
-
-export type DiscountRulePayload = {
-    name: string;
-    discountPercent: number;
-    categoryId?: string | null;
-    unitId?: string | null;
-    paymentMethodId?: string | null;
-    minQuantity?: number | null;
-    maxDaysToExpire?: number | null;
-};
 
 @Injectable({ providedIn: 'root' })
 export class DiscountRulesService {
     private readonly _http = inject(HttpClient);
-    private readonly _url = `${environment.serviceInventory}/discount-rules`;
+    private readonly _apiUrl = `${environment.serviceInventory}/discount-rules`;
 
-    getAll(): Observable<DiscountRule[]> {
-        return this._http.get<DiscountRule[]>(this._url);
+    findAll(
+        page = 1,
+        limit = 10,
+        where: { isActive?: boolean } = {},
+        search = '',
+    ): Observable<DiscountRuleResponse> {
+        return this._http.get<DiscountRule[]>(this._apiUrl).pipe(
+            map((items) =>
+                paginateAndFilter(
+                    items,
+                    page,
+                    limit,
+                    search,
+                    (item, term) =>
+                        item.name.toLowerCase().includes(term) ||
+                        (item.category?.name.toLowerCase().includes(term) ??
+                            false) ||
+                        (item.unit?.name.toLowerCase().includes(term) ??
+                            false) ||
+                        (item.paymentMethod?.name
+                            .toLowerCase()
+                            .includes(term) ?? false),
+                    (item) =>
+                        where.isActive === undefined ||
+                        item.isActive === where.isActive,
+                ),
+            ),
+        );
     }
 
-    create(payload: DiscountRulePayload): Observable<DiscountRule> {
-        return this._http.post<DiscountRule>(this._url, payload);
+    findById(id: string): Observable<DiscountRule> {
+        return this._http.get<DiscountRule>(`${this._apiUrl}/${id}`);
+    }
+
+    create(payload: Partial<DiscountRule>): Observable<DiscountRule> {
+        return this._http.post<DiscountRule>(this._apiUrl, payload);
     }
 
     update(
         id: string,
-        payload: DiscountRulePayload,
+        payload: Partial<DiscountRule>,
     ): Observable<DiscountRule> {
-        return this._http.patch<DiscountRule>(`${this._url}/${id}`, payload);
+        return this._http.patch<DiscountRule>(`${this._apiUrl}/${id}`, payload);
     }
 
     changeStatus(id: string, isActive: boolean): Observable<DiscountRule> {
-        return this._http.patch<DiscountRule>(`${this._url}/${id}/status`, {
+        return this._http.patch<DiscountRule>(`${this._apiUrl}/${id}/status`, {
             isActive,
         });
     }
 
     remove(id: string): Observable<void> {
-        return this._http.delete<void>(`${this._url}/${id}`);
+        return this._http.delete<void>(`${this._apiUrl}/${id}`);
     }
 }
