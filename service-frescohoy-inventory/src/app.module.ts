@@ -31,16 +31,22 @@ import { SeedModule } from './seed/seed.module';
         ).databases.postgres;
         return {
           type: 'postgres',
-          host: db.host,
-          port: db.port,
-          username: db.username,
-          password: db.password,
-          database: db.database,
+          ...(db.url
+            ? { url: db.url }
+            : {
+                host: db.host,
+                port: db.port,
+                username: db.username,
+                password: db.password,
+                database: db.database,
+              }),
           schema: db.schema,
+          ssl: db.ssl ? { rejectUnauthorized: false } : false,
           entities: [__dirname + '/**/*.entity{.ts,.js}'],
           synchronize: false,
           logging:
-            process.env.ENVIRONMENT !== 'production'
+            process.env.ENVIRONMENT !== 'production' &&
+            process.env.NODE_ENV !== 'production'
               ? ['error', 'warn']
               : ['error'],
         };

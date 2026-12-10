@@ -7,6 +7,8 @@
   "scripts": {
     "ng": "ng",
     "build": "ng build frescohoy-admin",
+    "build:prod": "node scripts/set-env.mjs && ng build frescohoy-admin",
+    "start:prod": "node dist/frescohoy-admin/server/server.mjs",
     "watch": "ng build frescohoy-admin --watch --configuration development",
     "start": "ng serve frescohoy-admin --no-hmr --port=4200",
     "start:frontend-administration": "ng serve frescohoy-admin --no-hmr --port=3873",

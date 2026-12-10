@@ -9,9 +9,25 @@ import express from 'express';
 
 const browserDistFolder = join(import.meta.dirname, '../browser');
 
+const extraHosts = (process.env['ALLOWED_HOSTS'] || '')
+  .split(',')
+  .map((h) => h.trim())
+  .filter(Boolean);
+
+const allowedHosts = extraHosts.includes('*')
+  ? ['*']
+  : [
+      '*.localhost',
+      'localhost',
+      '*.fusetheme.com',
+      '*.onrender.com',
+      '*.up.railway.app',
+      ...extraHosts,
+    ];
+
 const app = express();
 const angularApp = new AngularNodeAppEngine({
-  allowedHosts: ['*.localhost', '*.fusetheme.com'],
+  allowedHosts,
 });
 
 /**

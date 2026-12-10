@@ -12,12 +12,14 @@ export interface IEnvironment {
   };
   databases: {
     postgres: {
+      url?: string;
       host: string;
       port: number;
       username: string;
       password: string;
       database: string;
       schema: string;
+      ssl: boolean;
     };
   };
 }
