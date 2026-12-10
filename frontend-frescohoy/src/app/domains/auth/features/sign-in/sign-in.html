@@ -79,48 +79,6 @@
                     class="w-full rounded-2xl border border-gray-200 bg-white px-4 py-3 text-sm outline-none transition-all focus:ring-2 focus:ring-emerald-500 dark:border-zinc-800 dark:bg-zinc-950" />
             </div>
 
-            @if (mode() === 'login') {
-                <div class="rounded-2xl border border-emerald-100 bg-emerald-50/60 p-3 dark:border-emerald-900/40 dark:bg-emerald-950/30">
-                    <div class="mb-2 text-[11px] font-bold tracking-wider text-emerald-700 uppercase dark:text-emerald-300">
-                        Accesos de demostración (Seed)
-                    </div>
-                    <div class="flex flex-col gap-2">
-                        <button
-                            type="button"
-                            (click)="fillDemoCredentials('admin@frescohoy.com', 'Admin123*')"
-                            class="flex w-full cursor-pointer items-center justify-between rounded-xl border border-emerald-200 bg-white px-3 py-2 text-left transition-colors hover:bg-emerald-100 dark:border-emerald-800 dark:bg-zinc-900 dark:hover:bg-emerald-950">
-                            <div>
-                                <div class="text-xs font-extrabold text-emerald-700 dark:text-emerald-300">
-                                    Administrador FrescoHoy
-                                </div>
-                                <div class="text-[11px] text-gray-500 dark:text-gray-400">
-                                    admin&#64;frescohoy.com
-                                </div>
-                            </div>
-                            <span class="rounded-lg bg-emerald-100 px-2 py-0.5 text-[10px] font-bold text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300">
-                                ADMIN
-                            </span>
-                        </button>
-                        <button
-                            type="button"
-                            (click)="fillDemoCredentials('cliente@frescohoy.com', 'Cliente123*')"
-                            class="flex w-full cursor-pointer items-center justify-between rounded-xl border border-amber-200 bg-white px-3 py-2 text-left transition-colors hover:bg-amber-50 dark:border-amber-800 dark:bg-zinc-900 dark:hover:bg-amber-950">
-                            <div>
-                                <div class="text-xs font-extrabold text-amber-700 dark:text-amber-300">
-                                    Cliente Demo
-                                </div>
-                                <div class="text-[11px] text-gray-500 dark:text-gray-400">
-                                    cliente&#64;frescohoy.com
-                                </div>
-                            </div>
-                            <span class="rounded-lg bg-amber-100 px-2 py-0.5 text-[10px] font-bold text-amber-800 dark:bg-amber-950 dark:text-amber-300">
-                                CUSTOMER
-                            </span>
-                        </button>
-                    </div>
-                </div>
-            }
-
             <button
                 type="submit"
                 [disabled]="isSubmitting()"
