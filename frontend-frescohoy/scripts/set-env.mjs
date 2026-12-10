@@ -10,6 +10,9 @@ if (!rawApiUrl) {
 
 let normalized = rawApiUrl.replace(/\/+$/, '');
 if (!/^https?:\/\//i.test(normalized)) {
+  if (!normalized.includes('.') && !normalized.startsWith('localhost')) {
+    normalized = `${normalized}.onrender.com`;
+  }
   normalized = `https://${normalized}`;
 }
 if (!normalized.endsWith('/api/v1')) {

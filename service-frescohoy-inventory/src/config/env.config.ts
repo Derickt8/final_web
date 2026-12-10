@@ -30,9 +30,15 @@ function parseCorsOrigins(raw?: string, appUrl?: string): string[] {
 
 export default registerAs('environments', () => {
   const rawAppUrl = (process.env.APP_URL || 'http://localhost:4200').trim();
-  const appUrl = /^https?:\/\//i.test(rawAppUrl)
-    ? rawAppUrl
-    : `https://${rawAppUrl}`;
+  const normalizedAppUrl =
+    !/^https?:\/\//i.test(rawAppUrl) &&
+    !rawAppUrl.includes('.') &&
+    !rawAppUrl.startsWith('localhost')
+      ? `${rawAppUrl}.onrender.com`
+      : rawAppUrl;
+  const appUrl = /^https?:\/\//i.test(normalizedAppUrl)
+    ? normalizedAppUrl
+    : `https://${normalizedAppUrl}`;
   const databaseUrl = process.env.DATABASE_URL || undefined;
   const ssl =
     process.env.POSTGRES_SSL === 'true' ||

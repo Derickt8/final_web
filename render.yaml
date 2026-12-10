@@ -11,7 +11,7 @@ services:
     plan: free
     branch: prod
     rootDir: service-frescohoy-inventory
-    buildCommand: npm ci && npm run build
+    buildCommand: npm ci --include=dev && npm run build
     startCommand: npm run start:prod
     healthCheckPath: /api/v1/health
     envVars:
@@ -45,7 +45,7 @@ services:
     plan: free
     branch: prod
     rootDir: frontend-frescohoy
-    buildCommand: npm ci && npm run build:prod
+    buildCommand: npm ci --include=dev && npm run build:prod
     startCommand: npm run start:prod
     envVars:
       - key: NODE_ENV
